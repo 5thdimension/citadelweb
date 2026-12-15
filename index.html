@@ -23,14 +23,17 @@
             enter: function () { window.location.replace('/apps/chatbox/index.html'); }
         };
         // Chatbox (standalone) calls this on a 401 when framed; harmless otherwise.
+        // Cloud Gate = Telegram only. The .env password form (jesse) is the
+        // LOCAL Gate on :9000 (web_ui/) — full authority, never rendered here.
         window.showAuthGate = function (message) {
-            if (window.CitadelLogin) window.CitadelLogin.show(message || 'Session expired — sign in again.');
+            if (window.CitadelLogin) window.CitadelLogin.showTelegram(message || 'Session expired — sign in again with Telegram.');
         };
     </script>
 </head>
 <body>
     <div id="auth-gate" aria-hidden="true"><div id="auth-container"></div></div>
 
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="/js/session.js"></script>
     <script src="/js/citadelos-api.js"></script>
     <script src="/js/login.js"></script>
@@ -40,18 +43,20 @@
             window.addEventListener('unhandledrejection', function (e) { (window.__citadelErrors = window.__citadelErrors || []).push(String((e.reason && e.reason.message) || e.reason || 'rejection')); });
 
             var api = window.citadelOSAPI;
-            if (!api) { window.CitadelLogin.show('API client not loaded (citadelos-api.js)'); return; }
-            api.onAuthLost = function () { window.CitadelLogin.show('Session expired — sign in again.'); };
+            if (!api) { window.CitadelLogin.showTelegram('API client not loaded (citadelos-api.js)'); return; }
+            api.onAuthLost = function () { window.CitadelLogin.showTelegram('Session expired — sign in again with Telegram.'); };
 
             // Telegram Mini App auto-sign-in runs inside login.js (initData);
             // when it succeeds, CitadelShell.enter redirects to the Chatbox.
             if (api.isAuthenticated()) {
                 api.validateSession().then(function (ok) {
                     if (ok) window.location.replace('/apps/chatbox/index.html');
-                    else window.CitadelLogin.show('Session expired — sign in again.');
+                    else window.CitadelLogin.showTelegram('Session expired — sign in again with Telegram.');
                 });
+            } else if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
+                window.CitadelLogin.showTelegram('Signing you in with Telegram…');
             } else {
-                window.CitadelLogin.show();
+                window.CitadelLogin.showTelegram('Open CitadelOS from the Telegram bot menu (Mini App) to sign in.');
             }
         })();
     </script>
