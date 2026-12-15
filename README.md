@@ -4,7 +4,7 @@ CLOUD edition of CitadelOS: Telegram Mini App + WebOS shell, deployed
 independently from the LOCAL Desktop edition (`web_ui/` on `:9000` in the
 parent iAc tree).
 
-Repository: https://github.com/5thdimension/CitadelOS.git
+Repository: https://github.com/5thdimension/citadelweb.git
 
 ## Layout
 
