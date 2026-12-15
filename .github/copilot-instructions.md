@@ -9,7 +9,7 @@ This is the cloud/static WebOS shell for CitadelOS. It serves the shell and stan
 - `js/citadelos-api.js` is the shared browser API client. It declares shared `GATE_ORIGIN` and `SVC_ORIGIN` globals and exposes `window.citadelOSAPI` plus `window.CitadelLogin`.
 - `api/webos_restfull_api.py` is the only backend file. It forwards `/api/webos/*` to `IAC_LOCAL_URL` and injects the server-only `IAC_WEBOS_TOKEN`.
 - `apps/catalog.json` describes optional apps and their `/apps/<id>/index.html` entry points.
-- `js/session.js` is a read-only host-session shim for the cloud edition: it does not perform login and reports `WEBOS_USER`.
+- `js/session.js` is a host-session shim that reports the read-only `WEBOS_USER` machine identity; it is separate from Telegram Mini App user authentication.
 
 ## Commands and validation
 
@@ -37,11 +37,13 @@ Browser code must use same-origin `/api/webos/*` routes. Do not call Cortex, DSK
 
 - Gate routes such as `/api/webos/v6/rust_citadel/*` and `/api/webos/dsk/status` stay on the gate namespace.
 - Reserved direct-service routes use `/api/webos/svc/dsk`, `/api/webos/svc/dsk7`, `/api/webos/svc/citadel`, and `/api/webos/svc/llm`.
-- The Python forwarder accepts only `/api/webos/*`, preserves the full path and query when forwarding to `IAC_LOCAL_URL` (the LOCAL WebOS/gate entrypoint), adds `X-Webos-Token` server-to-server, and rejects missing server tokens with 503. The LOCAL gate handles routing onward to backend services.
+- The Python forwarder accepts only `/api/webos/*`, preserves the full path and query when forwarding to `IAC_LOCAL_URL` (the public HTTPS URL of the host's LOCAL `:9000` entrypoint, not the `:8000` gate), adds `X-Webos-Token` server-to-server, and rejects missing server tokens with 503. The host `:9000` entrypoint routes onward to the gate/backend services; `IAC_LOCAL_URL` is server-side only and never called by browser code.
 - Under local Vite, `/api/webos/*` is not proxied. Set `window.IAC_API_ORIGIN` before `citadelos-api.js` loads only when testing against a real local backend; otherwise browser API calls fail even though the static shell renders.
 - Never place `IAC_WEBOS_TOKEN` or other credentials in frontend code, Vite configuration, manifests, app config JSON, or shipped environment files.
 
-The cloud edition is read-only. Preserve the hidden settings/logout/install controls and the host-session behavior from `session.js`; do not add login or write authority that conflicts with `WEBOS_USER`.
+The bridge's `WEBOS_USER` machine identity is read-only. Preserve the hidden settings/logout/install controls and host-session behavior from `session.js`; do not give this machine identity user or write authority.
+
+CitadelGate is the identity authority and owns user sessions. Do not add identity provisioning or a cloud-owned session store. Telegram Mini App sign-in uses Telegram `initData` through `/api/webos/auth/telegram/miniapp`. Keep the user's gate session separate from the server-only `X-Webos-Token` machine principal (`WEBOS_USER`); never expose that machine token to browser code.
 
 ## Script and app conventions
 

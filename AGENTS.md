@@ -3,7 +3,8 @@
 Static WebOS shell (root) + standalone apps + one Python serverless forwarder.
 Cloud counterpart of the LOCAL desktop edition (`web_ui/` on `:9000` in the
 parent iAc tree, not in this repo). Read `README.md` for the deployment/env
-summary; trust code/config over prose when they conflict.
+summary and `.github/copilot-instructions.md` for the GitHub-facing mirror;
+trust code/config over prose when they conflict.
 
 ## Commands
 
@@ -21,6 +22,10 @@ Only Vite (^5.4) exists. No tests, lint, typecheck, or CI — do not invent them
   and `python3 -m py_compile api/webos_restfull_api.py`.
   (`node --check` misses cross-file `const` collisions — see traps below.)
 - `curl` the dev server for route smoke tests (`/`, `/apps/<id>/index.html`).
+- The CitadelGate canonical validation (`test_gate.py`,
+  `test_citadelos_lifecycle.py`, `start.sh --check`, curls against
+  `:9000`/`:8000`) belongs to the LOCAL tree — none of those files exist
+  here. Don't run or copy them into this repo; use the checks above.
 
 ## Layout & entrypoints
 
@@ -47,23 +52,58 @@ Only Vite (^5.4) exists. No tests, lint, typecheck, or CI — do not invent them
 ## Backend boundary (do not cross casually)
 
 - `api/webos_restfull_api.py` (Vercel-style `handler`): stateless cloud
-  bridge/gateway. Accepts only `/api/webos/*` and forwards the full path and
-  query unchanged to `IAC_LOCAL_URL` (the LOCAL WebOS/gate entrypoint),
-  injects `X-Webos-Token: $IAC_WEBOS_TOKEN`, strips hop-by-hop headers,
-  20s timeout, `503` if token absent, `502` if LOCAL unreachable. The LOCAL
-  gate routes onward to its backend services. No DB.
+  bridge/gateway between cloud webos and the host. Accepts only
+  `/api/webos/*` and forwards the full path and query unchanged to
+  `IAC_LOCAL_URL` — the **public HTTPS URL of the host's LOCAL `:9000`**
+  entrypoint (code default `http://127.0.0.1:9000`; in prod typically
+  exposed via Cloudflare Tunnel), **not** the `:8000` gate. `:9000` then
+  routes internally to the gate/backend services. Injects
+  `X-Webos-Token: $IAC_WEBOS_TOKEN`, strips hop-by-hop headers, 20s
+  timeout, `503` if token absent, `502` if LOCAL unreachable. No DB.
+  `IAC_LOCAL_URL` is server-side env only — the browser never sees or
+  calls it directly (it stays same-origin on `/api/webos/*`).
 - Browser talks **same-origin only** to `/api/webos/*`. Never call the
   Cortex gate (`:8000`, loopback-only) or internal services directly from
   the browser. `/api/webos/svc/*` is the reserved direct namespace proxied
   upstream (DSK `:8003`, Rust Citadel `:8500`, LLM `:1339` per comments in
   `citadelos-api.js`); gate routes like `/api/webos/v6/rust_citadel/*` stay
   on the gate — don't shadow them into `svc/`.
-- This edition is **read-only `WEBOS_USER`**: `js/session.js` is a no-op
-  host shim (`verify()` always ok, empty headers) and `index.html` hides
-  settings/logout/install controls. `IAC_WEBOS_TOKEN` is server-side only —
-  never put it (or any token) in frontend code or shipped env. `.env` is
-  gitignored (`.env.example` allowed but none exists); required vars are in
-  `README.md` (`IAC_LOCAL_URL`, `IAC_WEBOS_TOKEN`, `IAC_VERCEL_URL`).
+- The cloud bridge uses the read-only `WEBOS_USER` machine principal via
+  server-side `IAC_WEBOS_TOKEN`; `js/session.js` is only a no-op host-session
+  shim (`verify()` always ok, empty headers), and `index.html` hides
+  settings/logout/install controls.
+- **Identity (CitadelGate canonical, 2026-12-01):** CitadelGate
+  (`ckm_api.py` `:8000`) is the sole identity authority — provisioning,
+  password login, sessions, RBAC, Citadel grant, audit. All of that code is
+  in the LOCAL parent tree (`gate/`, `web_ui/`, `iac_security.py`,
+  `core/security/*` — none exist here). Do **not** add user provisioning, a
+  register endpoint, or a cloud session store in this repo. Upstream
+  provisioning = LOCAL `IAC_CREDENTIALS` in `.env` (single-quoted JSON) +
+  restart `:8000`; there is no public register endpoint. Upstream chain:
+  `:9000` entrypoint → `:8000` gate (`/api/auth/*`) → Rust Citadel `:8500`
+  grant (**fail-closed**: denied/down → `403`, no session) → REDKA
+  `session:<token>` + IMMUDB audit. Password login (`/#/login`) is the LOCAL
+  Desktop door and is **out of scope for cloud webos**; cloud user sign-in is
+  Telegram `initData` → same-origin `/api/webos/auth/telegram/miniapp`
+  (HMAC-verified upstream, invalid → `403`). Keep that gate user session
+  (client-stored `citadelos_auth`) distinct from the bridge machine token.
+  Never put `IAC_WEBOS_TOKEN` in frontend code or shipped env (`.env` is
+  gitignored; `.env.example` lists the three vars).
+- Machine principals: `X-Webos-Token` → read-only `WEBOS_USER` (bridge;
+  not a gate RBAC user role) vs Telegram bot `X-Bot-Token` → `REFLEX_AGENT`
+  (LOCAL only — not implemented here, don't add). The cloud forwarder never
+  logs in; upstream gate codes include `400` bad JSON, `401` bad/expired
+  credentials, `403` Citadel-denied / remote `ROOT_IAC` (denied by design) /
+  bad `initData`, `429` rate-lockout (5 fails → 900 s), `500` backend.
+- Sessions are gate-owned server-side (REDKA, in-memory fallback upstream):
+  idle `1800 s`, absolute `43200 s`; `GET .../auth/session` refreshes
+  `last_seen`; logout / revoke-boot invalidate. Restart does **not** always
+  kill sessions (REDKA survives; revoke-boot clears the old boot — client
+  sends `webos_boot`/`X-Webos-Boot`, `js/citadelos-api.js:153,248`). Stale
+  in-repo comments claiming in-memory-only / always-re-login-after-restart
+  (`js/citadelos-api.js`, `js/login.js`) are overridden by the canonical doc.
+  Trust server validation: only a `401` that carried a token clears the
+  client session; network/proxy errors must not wipe it.
 - Stale `http://127.0.0.1:8000` values in some `apps/*/config.json` and
   `js/os.js` are inert leftovers from the LOCAL tree. Most per-app
   `config.json` files are likewise inert — only `chatbox.js` fetches its own;
@@ -87,6 +127,9 @@ Only Vite (^5.4) exists. No tests, lint, typecheck, or CI — do not invent them
   `EDITION`, `appUrl`, `renderNativeApp/Dashboard/Apps/User` — root shell
   boot is incomplete in this snapshot. Don't build on it without checking
   the parent LOCAL tree it came from.
+- Some apps bounce auth failures to `/#/login` (`apps/trinity/trinity.js:276`,
+  `apps/chatbox/chatbox.js:314`) — the LOCAL Desktop hash route. The cloud
+  root shell has no such route; don't assume `/#/login` works here.
 - `apps/apibridge/apibridge.js:129` has an unescaped `/` inside a regex
   literal (`/^\/api/webos/`) — the file fails `node --check` and the app
   won't load.

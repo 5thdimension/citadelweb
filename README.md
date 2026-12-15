@@ -30,4 +30,11 @@ path and query unchanged to `IAC_LOCAL_URL`, the LOCAL WebOS/gate entrypoint.
 It sends `X-Webos-Token: IAC_WEBOS_TOKEN` server-to-server. The LOCAL gate
 then routes the request to its backend services. No token is shipped to the
 browser.
+
+CitadelGate remains the identity authority; this cloud repository does not
+provision identities or own the gate's session store. Telegram Mini App
+authentication uses Telegram `initData` through the same-origin
+`/api/webos/auth/telegram/miniapp` route. Keep that user session distinct from
+the server-side `X-Webos-Token` machine principal, which is read-only
+`WEBOS_USER`.
 # citadelweb

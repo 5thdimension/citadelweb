@@ -1,9 +1,9 @@
 /*
  * CitadelOS WebOS Edition — host-only session shim.
  *
- * The WebOS edition is reached only through the GNOME host (host cookie).
- * It has no login, no token and no write authority: every request is a
- * read-only WEBOS_USER call through /api/webos/*.
+ * This shim represents the read-only WEBOS_USER host identity. It does not
+ * own user login; Telegram Mini App identity is handled separately by the
+ * Telegram initData flow. The server-side bridge token is never exposed here.
  */
 
 (function () {
