@@ -1,10 +1,3 @@
-// The Cortex gate is Pole C on :8000 — WebOS user entrypoint is on :9000.
-// API calls must target the Cortex origin (cross-origin by design; gate uses Bearer auth + CORS).
-const GATE_ORIGIN = (typeof window !== 'undefined' && window.IAC_API_ORIGIN)
-    ? window.IAC_API_ORIGIN
-    : ((typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin !== 'null') ? window.location.origin : 'http://127.0.0.1:9000');
-window.IAC_API_ORIGIN = window.IAC_API_ORIGIN || GATE_ORIGIN;
-
 /**
  * CitadelOS Personal HUD - Heads Up Display Controller
  */

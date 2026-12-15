@@ -154,7 +154,7 @@ class MetricsDashboard {
         try {
             const [system, metrics, dsk, sacred, logs, services, invariants] = await Promise.all([
                 this.jget('/api/webos/system/stats'),
-                this.jget('/metrics'),
+                this.jget('/api/webos/performance/dashboard'),
                 this.jget('/api/webos/dsk/status'),
                 this.jget('/api/webos/sacred/metrics'),
                 this.jget('/api/webos/logs?limit=10'),
@@ -222,7 +222,7 @@ class MetricsDashboard {
     async updateRealtimeData() {
         const [system, metrics, dsk, sacred, services, invariants] = await Promise.all([
             this.jget('/api/webos/system/stats'),
-            this.jget('/metrics'),
+            this.jget('/api/webos/performance/dashboard'),
             this.jget('/api/webos/dsk/status'),
             this.jget('/api/webos/sacred/metrics'),
             this.jget('/api/webos/services'),

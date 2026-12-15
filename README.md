@@ -21,4 +21,13 @@ Repository: https://github.com/5thdimension/citadelweb.git
 | `IAC_LOCAL_URL` | Public HTTPS URL of LOCAL `:9000` |
 | `IAC_WEBOS_TOKEN` | Read-only `WEBOS_USER` machine token |
 | `IAC_VERCEL_URL` | Public Vercel URL (Telegram Mini App menu) |
+
+## Cloud-to-local bridge
+
+Browser requests stay same-origin under `/api/webos/*`. The cloud forwarder
+`api/webos_restfull_api.py` accepts only that namespace and forwards the full
+path and query unchanged to `IAC_LOCAL_URL`, the LOCAL WebOS/gate entrypoint.
+It sends `X-Webos-Token: IAC_WEBOS_TOKEN` server-to-server. The LOCAL gate
+then routes the request to its backend services. No token is shipped to the
+browser.
 # citadelweb

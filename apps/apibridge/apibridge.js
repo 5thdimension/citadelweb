@@ -126,7 +126,7 @@ Bridge.call = async function (idx) {
         const t0 = performance.now();
         // raw=true: the real status, body and content type come back instead of
         // a thrown error, so a 404/409/500 reads as itself.
-        const res = await citadelOSAPI.request(e.m, path.replace(/^\/api/webos/, ''), body, true, 0, true);
+        const res = await citadelOSAPI.request(e.m, path.replace(/^\/api\/webos/, ''), body, true, 0, true);
         const ms = Math.round(performance.now() - t0);
         const text = typeof res.body === 'string' ? res.body : JSON.stringify(res.body, null, 2);
         const bytes = new Blob([text || '']).size;

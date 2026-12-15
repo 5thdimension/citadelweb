@@ -29,15 +29,18 @@ class handler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self._proxy()
 
-    def _proxy(self):
+    def do_HEAD(self):
+        self._proxy(head=True)
+
+    def _proxy(self, head=False):
         if not WEBOS_TOKEN:
             return self._send(503, {"error": "IAC_WEBOS_TOKEN absent"})
         parsed = urlparse(self.path)
         path = parsed.path
-        if path.startswith("/api/webos/"):
-            path = path[len("/api/webos"):]
-        elif path == "/api/webos":
-            path = "/api/"
+        if path != "/api/webos" and not path.startswith("/api/webos/"):
+            return self._send(404, {"error": "bridge route only accepts /api/webos"})
+        # Preserve the WebOS namespace so the LOCAL entrypoint can apply its
+        # gate routing and authorization before reaching backend services.
         target = LOCAL_URL + path
         if parsed.query:
             target += "?" + parsed.query
@@ -53,9 +56,9 @@ class handler(BaseHTTPRequestHandler):
         try:
             with urllib.request.urlopen(request, timeout=20) as response:
                 payload = response.read()
-                self._send(response.status, payload, response.headers)
+                self._send(response.status, b"" if head else payload, response.headers)
         except urllib.error.HTTPError as exc:
-            self._send(exc.code, exc.read(), exc.headers)
+            self._send(exc.code, b"" if head else exc.read(), exc.headers)
         except Exception as exc:
             self._send(502, {"error": "local unreachable", "detail": str(exc)})
 
