@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "comment": "CitadelOS optional application catalog. The shell reads this file; it never hardcodes an application. Each entry is a standalone document and guards its own gate session through /webui/js/session.js. The entry flagged canonical/primary (CKM API) is the UI of the CKM API itself.",
+  "apps": [
+    {
+      "id": "apibridge",
+      "name": "CKM API",
+      "description": "The canonical UI of the CKM API \u2014 every door of ckm_api (118) plus the immutable plane (5), with the guard each door carries.",
+      "icon": "fa-network-wired",
+      "color": "#00D4AA",
+      "category": "API",
+      "url": "/webui/apps/apibridge/index.html",
+      "standalone": true,
+      "canonical": true,
+      "primary": true,
+      "builtin": true,
+      "native": true,
+      "edition": "local"
+    },
+    {
+      "id": "cockpit",
+      "name": "CitadelOS Cockpit",
+      "description": "Symbiotic co-OS flight deck \u2014 poles, Cortex, DSK, Memoire and security in one view.",
+      "icon": "fa-rocket",
+      "color": "#D4AF37",
+      "category": "Operations",
+      "url": "/webui/apps/cockpit/index.html",
+      "standalone": true,
+      "edition": "local"
+    },
+    {
+      "id": "trinity",
+      "name": "TRINITY",
+      "description": "UI of TRINITY Rust — the three pole daemons, their topology and the CKM supervision.",
+      "icon": "fa-atom",
+      "color": "#D4AF37",
+      "category": "Operations",
+      "url": "/webui/apps/trinity/index.html",
+      "standalone": true,
+      "builtin": true,
+      "native": true,
+      "edition": "local"
+    },
+    {
+      "id": "metrics",
+      "name": "Metrics",
+      "description": "Live system and model figures from the gate and the router.",
+      "icon": "fa-chart-line",
+      "color": "#00D4AA",
+      "category": "Operations",
+      "url": "/webui/apps/metrics/index.html",
+      "standalone": true,
+      "native": true,
+      "edition": "local"
+    },
+    {
+      "id": "chatbox",
+      "name": "Leon Chat",
+      "description": "The screened conversational surface \u2014 ReflexWall, router and the model.",
+      "icon": "fa-comments",
+      "color": "#00D4AA",
+      "category": "Knowledge",
+      "url": "/webui/apps/chatbox/index.html",
+      "standalone": true,
+      "native": true,
+      "edition": "local"
+    },
+    {
+      "id": "hud",
+      "name": "Personal HUD",
+      "description": "Operator assistant and personal context around the gate session.",
+      "icon": "fa-user-astronaut",
+      "color": "#00D4AA",
+      "category": "Knowledge",
+      "url": "/webui/apps/hud/index.html",
+      "standalone": true
+    },
+    {
+      "id": "leoncity",
+      "name": "LeonCity",
+      "description": "Knowledge navigation across Alexandria and the Omnipotent store.",
+      "icon": "fa-city",
+      "color": "#8B5CF6",
+      "category": "Knowledge",
+      "url": "/webui/apps/leoncity/index.html",
+      "standalone": true
+    },
+    {
+      "id": "obsidian",
+      "name": "Obsidian Vault",
+      "description": "Vault notes over the document store, read and written through the gate.",
+      "icon": "fa-gem",
+      "color": "#8B5CF6",
+      "category": "Knowledge",
+      "url": "/webui/apps/obsidian/index.html",
+      "standalone": true
+    },
+    {
+      "id": "dbexplorer",
+      "name": "Database Explorer",
+      "description": "Inspect the live stores exposed by the model.",
+      "icon": "fa-database",
+      "color": "#3B82F6",
+      "category": "Development",
+      "url": "/webui/apps/dbexplorer/index.html",
+      "standalone": true
+    },
+    {
+      "id": "graphql",
+      "name": "GraphQL Playground",
+      "description": "Query the gate's GraphQL surface.",
+      "icon": "fa-project-diagram",
+      "color": "#E535AB",
+      "category": "Development",
+      "url": "/webui/apps/graphql/index.html",
+      "standalone": true
+    },
+    {
+      "id": "ide",
+      "name": "Web IDE",
+      "description": "Read and write the tests area through the gate.",
+      "icon": "fa-code",
+      "color": "#00D4AA",
+      "category": "Development",
+      "url": "/webui/apps/ide/index.html",
+      "standalone": true
+    }
+  ]
+}

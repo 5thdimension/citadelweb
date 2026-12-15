@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CitadelOS Personal HUD</title>
+    <link rel="stylesheet" href="/webui/css/fontawesome/all.min.css">
+    <link rel="stylesheet" href="hud.css">
+</head>
+<body class="hud-interface">
+    <!-- HUD Frame -->
+    <div class="hud-frame">
+        <!-- HUD Corners -->
+        <div class="hud-corner tl"></div>
+        <div class="hud-corner tr"></div>
+        <div class="hud-corner bl"></div>
+        <div class="hud-corner br"></div>
+
+        <!-- Top Bar -->
+        <header class="hud-header">
+            <div class="hud-section left">
+                <div class="hud-badge">
+                    <i class="fas fa-user-astronaut"></i>
+                    <span>PERSONAL HUD</span>
+                </div>
+                <div class="system-pills">
+                    <div class="pill active">
+                        <span class="dot"></span>
+                        <span>TRINITY</span>
+                    </div>
+                    <div class="pill">
+                        <span class="dot"></span>
+                        <span>LEK</span>
+                    </div>
+                </div>
+            </div>
+            <div class="hud-section center">
+                <div class="hud-clock">
+                    <span class="time">14:32</span>
+                    <span class="date">APR 23</span>
+                </div>
+            </div>
+            <div class="hud-section right">
+                <div class="hud-indicators">
+                    <div class="indicator">
+                        <i class="fas fa-wifi"></i>
+                        <span>ONLINE</span>
+                    </div>
+                    <div class="indicator">
+                        <i class="fas fa-battery-three-quarters"></i>
+                        <span>78%</span>
+                    </div>
+                </div>
+                <button class="close-hud" onclick="closeHUD()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main HUD Content -->
+        <main class="hud-content">
+            <!-- Left HUD Panel -->
+            <aside class="hud-panel left">
+                <div class="panel-section">
+                    <h4><i class="fas fa-brain"></i> CONSCIOUSNESS</h4>
+                    <div class="consciousness-meter">
+                        <div class="meter-ring">
+                            <svg viewBox="0 0 100 100">
+                                <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(0,212,170,0.2)" stroke-width="8"/>
+                                <circle cx="50" cy="50" r="42" fill="none" stroke="#00D4AA" stroke-width="8" 
+                                        stroke-dasharray="264" stroke-dashoffset="66" stroke-linecap="round"
+                                        transform="rotate(-90 50 50)"/>
+                            </svg>
+                            <div class="meter-value">C4</div>
+                        </div>
+                        <div class="meter-label">Consciousness Level</div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h4><i class="fas fa-heartbeat"></i> VITALS</h4>
+                    <div class="vital-signs">
+                        <div class="vital-item">
+                            <span class="vital-icon"><i class="fas fa-microchip"></i></span>
+                            <div class="vital-bar">
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="width: 72%"></div>
+                                </div>
+                                <span class="vital-value">—</span>
+                            </div>
+                            <span class="vital-label">CPU</span>
+                        </div>
+                        <div class="vital-item">
+                            <span class="vital-icon"><i class="fas fa-memory"></i></span>
+                            <div class="vital-bar">
+                                <div class="bar-track">
+                                    <div class="bar-fill" style="width: 45%"></div>
+                                </div>
+                                <span class="vital-value">—</span>
+                            </div>
+                            <span class="vital-label">MEM</span>
+                        </div>
+                        <div class="vital-item">
+                            <span class="vital-icon"><i class="fas fa-thermometer-half"></i></span>
+                            <div class="vital-bar">
+                                <div class="bar-track">
+                                    <div class="bar-fill temp" style="width: 35%"></div>
+                                </div>
+                                <span class="vital-value">—</span>
+                            </div>
+                            <span class="vital-label">TEMP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h4><i class="fas fa-history"></i> RECENT</h4>
+                    <div class="recent-activity">
+                        <div class="activity-item">
+                            <i class="fas fa-comment"></i>
+                            <span>Chat with Trinity</span>
+                            <small>2m ago</small>
+                        </div>
+                        <div class="activity-item">
+                            <i class="fas fa-search"></i>
+                            <span>Knowledge query</span>
+                            <small>15m ago</small>
+                        </div>
+                        <div class="activity-item">
+                            <i class="fas fa-file"></i>
+                            <span>Document analysis</span>
+                            <small>1h ago</small>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Center - Main Interface -->
+            <section class="hud-center">
+                <!-- Voice Wave Animation -->
+                <div class="voice-wave" id="voice-wave">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+
+                <!-- Main Input -->
+                <div class="hud-input-area">
+                    <div class="input-halo">
+                        <button class="voice-btn" id="voice-btn" onclick="toggleVoice()">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+                    <div class="input-container">
+                        <input type="text" id="hud-input" placeholder="Speak or type your request..." 
+                               onkeypress="handleInput(event)">
+                        <button class="send-btn" onclick="sendRequest()">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="input-suggestions">
+                        <button class="suggestion-chip" onclick="quickRequest('What is my current status?')">
+                            <i class="fas fa-info-circle"></i> Status
+                        </button>
+                        <button class="suggestion-chip" onclick="quickRequest('Search knowledge base')">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                        <button class="suggestion-chip" onclick="quickRequest('Open LeonCity')">
+                            <i class="fas fa-city"></i> Navigate
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Response Area -->
+                <div class="hud-response" id="hud-response">
+                    <div class="response-welcome">
+                        <div class="avatar-ring">
+                            <i class="fas fa-atom"></i>
+                        </div>
+                        <h2>Leon Personal Assistant</h2>
+                        <p>How can I assist you today?</p>
+                    </div>
+                </div>
+
+                <!-- Context Cards -->
+                <div class="context-cards">
+                    <div class="context-card" onclick="openContext('chat')">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat</span>
+                    </div>
+                    <div class="context-card" onclick="openContext('tasks')">
+                        <i class="fas fa-tasks"></i>
+                        <span>Tasks</span>
+                    </div>
+                    <div class="context-card" onclick="openContext('notes')">
+                        <i class="fas fa-sticky-note"></i>
+                        <span>Notes</span>
+                    </div>
+                    <div class="context-card" onclick="openContext('files')">
+                        <i class="fas fa-folder"></i>
+                        <span>Files</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right HUD Panel -->
+            <aside class="hud-panel right">
+                <div class="panel-section">
+                    <h4><i class="fas fa-bolt"></i> QUICK ACTIONS</h4>
+                    <div class="quick-actions">
+                        <button class="quick-btn" onclick="quickAction('capture')">
+                            <i class="fas fa-camera"></i>
+                            <span>Capture</span>
+                        </button>
+                        <button class="quick-btn" onclick="quickAction('translate')">
+                            <i class="fas fa-language"></i>
+                            <span>Translate</span>
+                        </button>
+                        <button class="quick-btn" onclick="quickAction('calculate')">
+                            <i class="fas fa-calculator"></i>
+                            <span>Calc</span>
+                        </button>
+                        <button class="quick-btn" onclick="quickAction('remind')">
+                            <i class="fas fa-bell"></i>
+                            <span>Remind</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h4><i class="fas fa-robot"></i> AI MODEL</h4>
+                    <div class="model-selector">
+                        <div class="model-option active" data-model="trinity">
+                            <div class="model-icon"><i class="fas fa-atom"></i></div>
+                            <div class="model-info">
+                                <span class="model-name">Trinity</span>
+                                <span class="model-desc">C/K/M Full</span>
+                            </div>
+                        </div>
+                        <div class="model-option" data-model="cortex">
+                            <div class="model-icon"><i class="fas fa-brain"></i></div>
+                            <div class="model-info">
+                                <span class="model-name">Cortex</span>
+                                <span class="model-desc">Fast only</span>
+                            </div>
+                        </div>
+                        <div class="model-option" data-model="lek">
+                            <div class="model-icon"><i class="fas fa-book"></i></div>
+                            <div class="model-info">
+                                <span class="model-name">LEK</span>
+                                <span class="model-desc">Knowledge</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel-section">
+                    <h4><i class="fas fa-map-marker-alt"></i> LOCATION</h4>
+                    <div class="location-display">
+                        <div class="loc-icon"><i class="fas fa-satellite"></i></div>
+                        <div class="loc-info">
+                            <span class="loc-name">LeonCity Central</span>
+                            <span class="loc-coords">45.5017° N, 73.5673° W</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Bottom HUD Bar -->
+        <footer class="hud-footer">
+            <div class="footer-left">
+                <div class="mode-indicator">
+                    <span class="mode-dot"></span>
+                    <span class="mode-text">ACTIVE</span>
+                </div>
+            </div>
+            <div class="footer-center">
+                <div class="hud-shortcuts">
+                    <span class="shortcut"><kbd>Ctrl</kbd> + <kbd>Space</kbd> to call</span>
+                    <span class="shortcut"><kbd>Esc</kbd> to dismiss</span>
+                </div>
+            </div>
+            <div class="footer-right">
+                <div class="version">v3.0.1</div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scanline Overlay -->
+    <div class="scanlines"></div>
+
+    <script src="/webui/js/session.js"></script>
+    <script src="/webui/js/citadelos-api.js"></script>
+    <script src="hud.js"></script>
+</body>
+</html>

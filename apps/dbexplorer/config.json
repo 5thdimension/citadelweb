@@ -1,0 +1,8 @@
+{
+  "database": "alexandria",
+  "limit": 100,
+  "read_only": true,
+  "_schema": {
+    "database": { "options": ["alexandria", "core"] }
+  }
+}

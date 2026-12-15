@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CitadelOS Obsidian Vault</title>
+    <link rel="stylesheet" href="/webui/css/fontawesome/all.min.css">
+    <link rel="stylesheet" href="/webui/css/os.css">
+    <link rel="stylesheet" href="obsidian.css">
+</head>
+<body class="obsidian-app">
+    <div class="obsidian-container">
+        <!-- Sidebar -->
+        <aside class="vault-sidebar">
+            <div class="vault-header">
+                <i class="fas fa-gem"></i>
+                <span>Obsidian Vault</span>
+            </div>
+            
+            <div class="vault-search">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="vault-search" placeholder="Search notes...">
+                </div>
+            </div>
+            
+            <div class="vault-nav">
+                <button class="nav-btn active" data-view="files">
+                    <i class="fas fa-folder"></i>
+                    Files
+                </button>
+                <button class="nav-btn" data-view="graph">
+                    <i class="fas fa-project-diagram"></i>
+                    Graph
+                </button>
+                <button class="nav-btn" data-view="tags">
+                    <i class="fas fa-tags"></i>
+                    Tags
+                </button>
+            </div>
+            
+            <div class="vault-content">
+                <div class="vault-panel active" id="panel-files">
+                    <div class="panel-actions">
+                        <button class="btn-icon" onclick="vault.newNote()" title="New Note">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <button class="btn-icon" onclick="vault.newFolder()" title="New Folder">
+                            <i class="fas fa-folder-plus"></i>
+                        </button>
+                        <button class="btn-icon" onclick="vault.refreshVault()" title="Refresh">
+                            <i class="fas fa-sync"></i>
+                        </button>
+                        <button class="btn-icon" onclick="vault.collapseAll()" title="Collapse All">
+                            <i class="fas fa-compress-alt"></i>
+                        </button>
+                    </div>
+                    <div class="file-tree" id="file-tree">
+                        <div class="tree-loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <span>Loading vault...</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="vault-panel" id="panel-graph">
+                    <div class="graph-container" id="graph-container">
+                        <div class="graph-placeholder">
+                            <i class="fas fa-project-diagram"></i>
+                            <p>Note graph visualization would appear here</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="vault-panel" id="panel-tags">
+                    <div class="tags-list" id="tags-list">
+                        <div class="tags-empty">
+                            <i class="fas fa-tags"></i>
+                            <p>No tags found</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Editor -->
+        <main class="vault-main">
+            <div class="editor-toolbar">
+                <div class="toolbar-left">
+                    <span class="breadcrumb" id="breadcrumb">Untitled.md</span>
+                    <span class="unsaved-indicator" id="unsaved-indicator" style="display: none;">●</span>
+                </div>
+                <div class="toolbar-center">
+                    <button class="toolbar-btn active" data-mode="preview" onclick="vault.setMode('preview')">
+                        <i class="fas fa-eye"></i>
+                        Preview
+                    </button>
+                    <button class="toolbar-btn" data-mode="split" onclick="vault.setMode('split')">
+                        <i class="fas fa-columns"></i>
+                        Split
+                    </button>
+                    <button class="toolbar-btn" data-mode="edit" onclick="vault.setMode('edit')">
+                        <i class="fas fa-edit"></i>
+                        Edit
+                    </button>
+                </div>
+                <div class="toolbar-right">
+                    <button class="toolbar-btn" onclick="vault.saveNote()" title="Save (Ctrl+S)">
+                        <i class="fas fa-save"></i>
+                    </button>
+                    <button class="toolbar-btn" onclick="vault.renameNote()" title="Rename">
+                        <i class="fas fa-i-cursor"></i>
+                    </button>
+                    <button class="toolbar-btn" onclick="vault.deleteNote()" title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="editor-container" id="editor-container" data-mode="preview">
+                <div class="editor-pane" id="editor-pane">
+                    <textarea id="note-editor" placeholder="# Start writing...
+
+Use Markdown syntax:
+- **Bold** and *italic*
+- [Links](http://example.com)
+- `code` and ```code blocks```
+- [[Internal Links]]
+- #tags
+- $$math$$" spellcheck="false"></textarea>
+                </div>
+                
+                <div class="preview-pane" id="preview-pane">
+                    <div class="markdown-preview" id="markdown-preview">
+                        <div class="preview-placeholder">
+                            <i class="fas fa-file-alt"></i>
+                            <h3>Select a note to preview</h3>
+                            <p>Or create a new note to get started</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Right Sidebar - Backlinks/Outline -->
+        <aside class="vault-sidebar right">
+            <div class="sidebar-section">
+                <div class="section-header">
+                    <i class="fas fa-stream"></i>
+                    <span>Outline</span>
+                </div>
+                <div class="outline-list" id="outline-list">
+                    <p class="empty-text">No headings found</p>
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <div class="section-header">
+                    <i class="fas fa-link"></i>
+                    <span>Backlinks</span>
+                    <span class="badge" id="backlinks-count">0</span>
+                </div>
+                <div class="backlinks-list" id="backlinks-list">
+                    <p class="empty-text">No backlinks</p>
+                </div>
+            </div>
+            
+            <div class="sidebar-section">
+                <div class="section-header">
+                    <i class="fas fa-tag"></i>
+                    <span>Tags</span>
+                </div>
+                <div class="note-tags" id="note-tags">
+                    <p class="empty-text">No tags in this note</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="/webui/libs/marked/marked.min.js"></script>
+    <script src="/webui/js/session.js"></script>
+    <script src="/webui/js/citadelos-api.js"></script>
+    <script src="obsidian.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cockpit — CitadelOS</title>
+    <link rel="stylesheet" href="/webui/css/fontawesome/all.min.css">
+    <link rel="stylesheet" href="/webui/css/os.css">
+    <link rel="stylesheet" href="cockpit.css">
+</head>
+<body class="cockpit-app">
+    <div class="cockpit">
+        <header class="cockpit-head">
+            <div class="brand"><i class="fas fa-gauge-high"></i><div><strong>COCKPIT</strong><span>operator · local · live</span></div></div>
+            <div class="head-right"><span class="pill" id="state">…</span><button class="btn" id="refresh">Refresh</button></div>
+        </header>
+        <nav class="tabs" id="tabs">
+            <button class="tab active" data-view="overview">Overview</button>
+            <button class="tab" data-view="commands">Commands</button>
+            <button class="tab" data-view="triggers">Triggers</button>
+            <button class="tab" data-view="calls">Calls</button>
+            <button class="tab" data-view="logs">Logs</button>
+        </nav>
+        <main class="panels">
+            <section class="panel active" id="view-overview">
+                <div class="kpis" id="kpis"></div>
+                <div class="grid2">
+                    <div class="card"><h3>Services</h3><div id="services"></div></div>
+                    <div class="card"><h3>Infra</h3><div id="infra"></div></div>
+                </div>
+                <div class="card"><h3>Alerts</h3><div id="alerts"></div></div>
+            </section>
+            <section class="panel" id="view-commands">
+                <pre id="cmd-out" class="out">Native host shell · confirm required · 60s</pre>
+                <div class="form"><input id="cmd-in" placeholder="bash -lc …"><button class="btn primary" id="cmd-run">Run</button></div>
+            </section>
+            <section class="panel" id="view-triggers">
+                <div class="grid2">
+                    <button class="tile" data-trigger="backup"><i class="fas fa-database"></i>Backup</button>
+                    <button class="tile" data-trigger="cache"><i class="fas fa-broom"></i>Flush cache</button>
+                    <button class="tile" data-trigger="restart"><i class="fas fa-sync"></i>Restart DSK</button>
+                    <button class="tile" data-trigger="config"><i class="fas fa-download"></i>Export config</button>
+                </div>
+                <pre id="trigger-out" class="out"></pre>
+            </section>
+            <section class="panel" id="view-calls">
+                <div class="form"><select id="call-method"><option>GET</option><option>POST</option></select><input id="call-path" placeholder="/system/stats"><button class="btn primary" id="call-send">Send</button></div>
+                <textarea id="call-body" rows="4" placeholder='{"k":"v"}'></textarea>
+                <pre id="call-out" class="out"></pre>
+            </section>
+            <section class="panel" id="view-logs"><pre id="logs" class="out"></pre></section>
+        </main>
+    </div>
+    <script src="/webui/js/session.js"></script>
+    <script src="/webui/js/citadelos-api.js"></script>
+    <script src="/webui/js/citadelos-data.js"></script>
+    <script src="cockpit.js"></script>
+</body>
+</html>

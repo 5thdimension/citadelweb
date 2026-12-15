@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CitadelOS Metrics Dashboard</title>
+    <link rel="stylesheet" href="/webui/css/fontawesome/all.min.css">
+    <link rel="stylesheet" href="/webui/libs/chart/chart.min.css">
+    <link rel="stylesheet" href="/webui/css/os.css">
+    <link rel="stylesheet" href="metrics.css">
+</head>
+<body class="metrics-app">
+    <div class="metrics-container">
+        <!-- Header -->
+        <header class="metrics-header">
+            <div class="header-left">
+                <i class="fas fa-chart-line"></i>
+                <span>Metrics Dashboard</span>
+                <span class="live-indicator">
+                    <span class="live-dot"></span>
+                    LIVE
+                </span>
+            </div>
+            <div class="header-right">
+                <div class="time-range">
+                    <button class="range-btn active" data-range="5m">5m</button>
+                    <button class="range-btn" data-range="15m">15m</button>
+                    <button class="range-btn" data-range="1h">1h</button>
+                    <button class="range-btn" data-range="6h">6h</button>
+                    <button class="range-btn" data-range="24h">24h</button>
+                </div>
+                <button class="header-btn" onclick="metrics.refresh()">
+                    <i class="fas fa-sync"></i>
+                    Refresh
+                </button>
+                <button class="header-btn" onclick="metrics.export()">
+                    <i class="fas fa-download"></i>
+                    Export
+                </button>
+            </div>
+        </header>
+        
+        <!-- Main Dashboard -->
+        <main class="metrics-main">
+            <!-- KPI Cards -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-icon trinity">
+                        <i class="fas fa-atom"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Trinity Health</span>
+                        <span class="kpi-value" id="kpi-trinity">—</span>
+                        <span class="kpi-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            2.3%
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-icon cortex">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Cortex Load</span>
+                        <span class="kpi-value" id="kpi-cortex">—</span>
+                        <span class="kpi-change negative">
+                            <i class="fas fa-arrow-down"></i>
+                            5.1%
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-icon kernel">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Kernel Tasks</span>
+                        <span class="kpi-value" id="kpi-kernel">—</span>
+                        <span class="kpi-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            12.5%
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-icon memoire">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Memoire Storage</span>
+                        <span class="kpi-value" id="kpi-memoire">—</span>
+                        <span class="kpi-change neutral">
+                            <i class="fas fa-minus"></i>
+                            0.0%
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-icon api">
+                        <i class="fas fa-server"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">API Requests/min</span>
+                        <span class="kpi-value" id="kpi-api">—</span>
+                        <span class="kpi-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            8.7%
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-icon latency">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Avg Latency</span>
+                        <span class="kpi-value" id="kpi-latency">—</span>
+                        <span class="kpi-change positive">
+                            <i class="fas fa-arrow-down"></i>
+                            3.2%
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+                <!-- Trinity Health Chart -->
+                <div class="chart-card large">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-atom"></i> Trinity System Health</h3>
+                        <div class="chart-actions">
+                            <button class="btn-icon" title="Settings">
+                                <i class="fas fa-cog"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-content">
+                        <canvas id="trinity-chart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Resource Usage -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-microchip"></i> Resource Usage</h3>
+                    </div>
+                    <div class="chart-content">
+                        <canvas id="resource-chart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Service Status -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-heartbeat"></i> Service Status</h3>
+                    </div>
+                    <div class="chart-content">
+                        <div class="service-status-list" id="service-status">
+                            <div class="service-item"><div class="service-info"><i class="fas fa-spinner"></i><span>Reading the live fleet…</span></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Certified Invariants (live measurement, no constants) -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-balance-scale"></i> Certified Invariants</h3>
+                        <div class="health-badge" id="invariants-badge">—</div>
+                    </div>
+                    <div class="chart-content">
+                        <table class="invariants-table" id="invariants-table">
+                            <tr><td colspan="4" class="service-info">Evaluating from live measurement…</td></tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Request Rate -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-tachometer-alt"></i> Request Rate</h3>
+                    </div>
+                    <div class="chart-content">
+                        <canvas id="request-chart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Response Time Distribution -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-bar"></i> Response Time</h3>
+                    </div>
+                    <div class="chart-content">
+                        <canvas id="latency-chart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Database Metrics -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-database"></i> Database Activity</h3>
+                    </div>
+                    <div class="chart-content">
+                        <canvas id="database-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Logs Section -->
+            <div class="logs-section">
+                <div class="logs-header">
+                    <h3><i class="fas fa-terminal"></i> System Logs</h3>
+                    <div class="logs-filter">
+                        <select id="log-level">
+                            <option value="all">All Levels</option>
+                            <option value="error">Error</option>
+                            <option value="warning">Warning</option>
+                            <option value="info">Info</option>
+                            <option value="debug">Debug</option>
+                        </select>
+                        <button class="btn-icon" onclick="metrics.clearLogs()">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="logs-container" id="logs-container">
+                    <div class="log-entry info">
+                        <span class="log-time">${new Date().toISOString()}</span>
+                        <span class="log-level">INFO</span>
+                        <span class="log-component">[System]</span>
+                        <span class="log-message">Metrics dashboard initialized</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="/webui/libs/chart/chart.umd.min.js"></script>
+    <script src="/webui/js/session.js"></script>
+    <script src="/webui/js/citadelos-api.js"></script>
+    <script src="metrics.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "refresh_seconds": 10,
+  "show_supervisor_logs": false,
+  "poles": ["trinity_pole_c", "trinity_pole_k", "trinity_pole_m"],
+  "_schema": {
+    "poles": { "options": ["trinity_pole_c", "trinity_pole_k", "trinity_pole_m"] }
+  }
+}

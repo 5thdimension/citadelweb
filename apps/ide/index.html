@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CitadelOS Web IDE</title>
+    <link rel="stylesheet" href="/webui/css/fontawesome/all.min.css">
+    <link rel="stylesheet" href="/webui/css/os.css">
+    <link rel="stylesheet" href="ide.css">
+</head>
+<body class="ide-app">
+    <div class="ide-container">
+        <!-- Activity Bar -->
+        <aside class="activity-bar">
+            <div class="activity-top">
+                <button class="activity-btn active" data-panel="explorer" title="Explorer">
+                    <i class="fas fa-file-code"></i>
+                </button>
+                <button class="activity-btn" data-panel="search" title="Search">
+                    <i class="fas fa-search"></i>
+                </button>
+                <button class="activity-btn" data-panel="git" title="Source Control">
+                    <i class="fas fa-code-branch"></i>
+                </button>
+                <button class="activity-btn" data-panel="debug" title="Debug">
+                    <i class="fas fa-bug"></i>
+                </button>
+                <button class="activity-btn" data-panel="extensions" title="Extensions">
+                    <i class="fas fa-th-large"></i>
+                </button>
+            </div>
+            <div class="activity-bottom">
+                <button class="activity-btn" data-panel="settings" title="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button class="activity-btn" onclick="ide.toggleTerminal()" title="Terminal">
+                    <i class="fas fa-terminal"></i>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Sidebar -->
+        <aside class="ide-sidebar">
+            <div class="sidebar-panel active" id="panel-explorer">
+                <div class="sidebar-header">
+                    <span>EXPLORER</span>
+                    <div class="sidebar-actions">
+                        <button class="btn-icon" onclick="ide.newFile()" title="New File">
+                            <i class="fas fa-file"></i>
+                        </button>
+                        <button class="btn-icon" onclick="ide.newFolder()" title="New Folder">
+                            <i class="fas fa-folder"></i>
+                        </button>
+                        <button class="btn-icon" onclick="ide.refreshExplorer()" title="Refresh">
+                            <i class="fas fa-sync"></i>
+                        </button>
+                        <button class="btn-icon" onclick="ide.collapseAll()" title="Collapse All">
+                            <i class="fas fa-compress-alt"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="file-tree" id="file-tree">
+                    <div class="tree-loading">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>Loading workspace...</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-panel" id="panel-search">
+                <div class="sidebar-header">
+                    <span>SEARCH</span>
+                </div>
+                <div class="search-container">
+                    <div class="search-input-group">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" placeholder="Search files...">
+                    </div>
+                    <div class="search-options">
+                        <label class="checkbox">
+                            <input type="checkbox" id="search-case-sensitive">
+                            <span>Aa</span>
+                        </label>
+                        <label class="checkbox">
+                            <input type="checkbox" id="search-regex">
+                            <span>.*</span>
+                        </label>
+                        <label class="checkbox">
+                            <input type="checkbox" id="search-whole-word">
+                            <span>" "</span>
+                        </label>
+                    </div>
+                    <div class="search-results" id="search-results"></div>
+                </div>
+            </div>
+            
+            <div class="sidebar-panel" id="panel-git">
+                <div class="sidebar-header">
+                    <span>SOURCE CONTROL</span>
+                    <div class="sidebar-actions">
+                        <button class="btn-icon" title="Initialize Repository">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="git-container">
+                    <div class="git-section">
+                        <div class="git-section-header">
+                            <i class="fas fa-chevron-down"></i>
+                            <span>Changes</span>
+                            <span class="git-badge" id="git-changes-count">0</span>
+                        </div>
+                        <div class="git-files" id="git-changes"></div>
+                    </div>
+                    <div class="git-section">
+                        <div class="git-section-header">
+                            <i class="fas fa-chevron-down"></i>
+                            <span>Staged Changes</span>
+                            <span class="git-badge" id="git-staged-count">0</span>
+                        </div>
+                        <div class="git-files" id="git-staged"></div>
+                    </div>
+                    <div class="git-actions">
+                        <input type="text" id="git-message" placeholder="Message (Ctrl+Enter to commit)">
+                        <button class="btn-primary" onclick="ide.commit()">
+                            <i class="fas fa-check"></i>
+                            Commit
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-panel" id="panel-debug">
+                <div class="sidebar-header">
+                    <span>DEBUG</span>
+                </div>
+                <div class="debug-container">
+                    <button class="btn-primary" onclick="ide.startDebug()">
+                        <i class="fas fa-play"></i>
+                        Start Debugging
+                    </button>
+                    <div class="debug-sections">
+                        <div class="debug-section">
+                            <span class="debug-title">VARIABLES</span>
+                            <p class="debug-empty">Not available</p>
+                        </div>
+                        <div class="debug-section">
+                            <span class="debug-title">CALL STACK</span>
+                            <p class="debug-empty">Not available</p>
+                        </div>
+                        <div class="debug-section">
+                            <span class="debug-title">BREAKPOINTS</span>
+                            <p class="debug-empty">No breakpoints</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-panel" id="panel-extensions">
+                <div class="sidebar-header">
+                    <span>EXTENSIONS</span>
+                    <div class="sidebar-actions">
+                        <button class="btn-icon" title="Install from VSIX">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="extensions-container">
+                    <div class="search-input-group">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search extensions...">
+                    </div>
+                    <div class="extensions-list" id="extensions-list">
+                        <p class="extensions-empty">Extensions not available in offline mode</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-panel" id="panel-settings">
+                <div class="sidebar-header">
+                    <span>SETTINGS</span>
+                </div>
+                <div class="settings-container">
+                    <div class="settings-group">
+                        <h4>Editor</h4>
+                        <div class="setting-item">
+                            <label>Font Size</label>
+                            <input type="number" id="setting-font-size" value="14" min="8" max="32">
+                        </div>
+                        <div class="setting-item">
+                            <label>Tab Size</label>
+                            <input type="number" id="setting-tab-size" value="4" min="1" max="8">
+                        </div>
+                        <div class="setting-item">
+                            <label>Word Wrap</label>
+                            <select id="setting-word-wrap">
+                                <option value="off">Off</option>
+                                <option value="on">On</option>
+                                <option value="wordWrapColumn">Column</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <label>Minimap</label>
+                            <input type="checkbox" id="setting-minimap" checked>
+                        </div>
+                    </div>
+                    <div class="settings-group">
+                        <h4>Theme</h4>
+                        <div class="setting-item">
+                            <label>Color Theme</label>
+                            <select id="setting-theme">
+                                <option value="CitadelOS-dark">CitadelOS Dark</option>
+                                <option value="vs-dark">VS Dark</option>
+                                <option value="vs-light">VS Light</option>
+                                <option value="hc-black">High Contrast</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Editor Area -->
+        <main class="ide-main">
+            <!-- Editor Tabs -->
+            <div class="editor-tabs" id="editor-tabs">
+                <div class="editor-tab active" data-file="welcome">
+                    <i class="fas fa-home"></i>
+                    <span>Welcome</span>
+                </div>
+            </div>
+            
+            <!-- Editor Content -->
+            <div class="editor-content">
+                <div class="editor-panel active" id="editor-welcome">
+                    <div class="welcome-screen">
+                        <div class="welcome-logo">
+                            <i class="fas fa-atom"></i>
+                            <h1>CitadelOS IDE</h1>
+                            <p>Editing evolved for the Sovereign Stack</p>
+                        </div>
+                        <div class="welcome-actions">
+                            <h3>Start</h3>
+                            <button class="welcome-action" onclick="ide.newFile()">
+                                <i class="fas fa-file"></i>
+                                <span>New File...</span>
+                                <kbd>Ctrl+N</kbd>
+                            </button>
+                            <button class="welcome-action" onclick="ide.openFile()">
+                                <i class="fas fa-folder-open"></i>
+                                <span>Open File...</span>
+                                <kbd>Ctrl+O</kbd>
+                            </button>
+                            <button class="welcome-action" onclick="ide.openFolder()">
+                                <i class="fas fa-folder"></i>
+                                <span>Open Folder...</span>
+                                <kbd>Ctrl+K Ctrl+O</kbd>
+                            </button>
+                            <button class="welcome-action" onclick="ide.openRecent()">
+                                <i class="fas fa-history"></i>
+                                <span>Open Recent</span>
+                            </button>
+                        </div>
+                        <div class="welcome-recent" id="welcome-recent">
+                            <h3>Recent</h3>
+                            <p class="welcome-empty">No recent folders</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="monaco-editor-container" class="monaco-container"></div>
+            </div>
+            
+            <!-- Terminal Panel -->
+            <div class="terminal-panel" id="terminal-panel">
+                <div class="terminal-header">
+                    <div class="terminal-tabs">
+                        <button class="terminal-tab active">
+                            <i class="fas fa-terminal"></i>
+                            <span>Terminal</span>
+                        </button>
+                        <button class="terminal-tab">
+                            <i class="fas fa-bug"></i>
+                            <span>Debug Console</span>
+                        </button>
+                        <button class="terminal-tab">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span>Problems</span>
+                        </button>
+                        <button class="terminal-tab">
+                            <i class="fas fa-comment"></i>
+                            <span>Output</span>
+                        </button>
+                    </div>
+                    <div class="terminal-actions">
+                        <button class="btn-icon" onclick="ide.newTerminal()" title="New Terminal">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <button class="btn-icon" onclick="ide.splitTerminal()" title="Split Terminal">
+                            <i class="fas fa-columns"></i>
+                        </button>
+                        <button class="btn-icon" onclick="ide.killTerminal()" title="Kill Terminal">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <button class="btn-icon" onclick="ide.toggleTerminal()" title="Close Panel">
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="terminal-content">
+                    <div id="terminal-container"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="/webui/js/session.js"></script>
+    <script src="/webui/js/citadelos-api.js"></script>
+    <script src="ide.js"></script>
+</body>
+</html>

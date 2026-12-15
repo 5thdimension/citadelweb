@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeonCity - Knowledge Navigation</title>
+    <link rel="stylesheet" href="/webui/css/fontawesome/all.min.css">
+    <link rel="stylesheet" href="leoncity.css">
+</head>
+<body class="leoncity-interface">
+    <!-- Navigation Overlay -->
+    <div class="nav-overlay">
+        <div class="nav-hud">
+            <div class="nav-coords">
+                <span class="coord-label">LEK NAV</span>
+                <span class="coord-value" id="coords">45.5017° N, 73.5673° W</span>
+            </div>
+            <div class="nav-elevation">
+                <span class="elev-label">ELEVATION</span>
+                <span class="elev-value">C4</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- City Container -->
+    <div class="city-container" id="city-container">
+        <!-- Central Tower - Trinity Core -->
+        <div class="district central" id="district-central" onclick="enterDistrict('central')">
+            <div class="district-glow"></div>
+            <div class="district-icon">
+                <i class="fas fa-atom"></i>
+            </div>
+            <div class="district-label">
+                <h3>CENTRAL TOWER</h3>
+                <p>Trinity Core</p>
+            </div>
+            <div class="district-stats">
+                <div class="stat"><i class="fas fa-microchip"></i> ACTIVE</div>
+            </div>
+        </div>
+
+        <!-- Knowledge Districts Ring -->
+        <div class="districts-ring" id="districts-ring">
+            <!-- Cortex District -->
+            <div class="district cortex" id="district-cortex" onclick="enterDistrict('cortex')" style="--angle: 0deg;">
+                <div class="district-glow"></div>
+                <div class="district-icon">
+                    <i class="fas fa-brain"></i>
+                </div>
+                <div class="district-label">
+                    <h3>CORTEX</h3>
+                    <p>Decision & Analysis</p>
+                </div>
+                <div class="district-connections">
+                    <div class="connection" style="--target-angle: 90deg;"></div>
+                    <div class="connection" style="--target-angle: 180deg;"></div>
+                </div>
+            </div>
+
+            <!-- Kernel District -->
+            <div class="district kernel" id="district-kernel" onclick="enterDistrict('kernel')" style="--angle: 90deg;">
+                <div class="district-glow"></div>
+                <div class="district-icon">
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <div class="district-label">
+                    <h3> KERNEL</h3>
+                    <p>Execution & Control</p>
+                </div>
+            </div>
+
+            <!-- Memoire District -->
+            <div class="district memoire" id="district-memoire" onclick="enterDistrict('memoire')" style="--angle: 180deg;">
+                <div class="district-glow"></div>
+                <div class="district-icon">
+                    <i class="fas fa-database"></i>
+                </div>
+                <div class="district-label">
+                    <h3>MEMOIRE</h3>
+                    <p>Storage & Recall</p>
+                </div>
+            </div>
+
+            <!-- Agents District -->
+            <div class="district agents" id="district-agents" onclick="enterDistrict('agents')" style="--angle: 270deg;">
+                <div class="district-glow"></div>
+                <div class="district-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="district-label">
+                    <h3>AGENTS</h3>
+                    <p>Autonomous Systems</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Outer Biome Ring -->
+        <div class="biomes-ring" id="biomes-ring">
+            <!-- Void Biome -->
+            <div class="biome" id="biome-void" onclick="enterBiome('void')" style="--angle: 0deg;">
+                <div class="biome-glow"></div>
+                <div class="biome-icon"><i class="fas fa-circle"></i></div>
+                <span class="biome-name">VOID</span>
+                <span class="biome-seed">Seed 0</span>
+            </div>
+
+            <!-- Beginning Biome -->
+            <div class="biome" id="biome-beginning" onclick="enterBiome('beginning')" style="--angle: 36deg;">
+                <div class="biome-glow"></div>
+                <div class="biome-icon"><i class="fas fa-seedling"></i></div>
+                <span class="biome-name">BEGINNING</span>
+                <span class="biome-seed">Seed 1</span>
+            </div>
+
+            <!-- Local Biome -->
+            <div class="biome" id="biome-local" onclick="enterBiome('local')" style="--angle: 72deg;">
+                <div class="biome-glow"></div>
+                <div class="biome-icon"><i class="fas fa-map-marker-alt"></i></div>
+                <span class="biome-name">LOCAL</span>
+                <span class="biome-seed">Seed 2</span>
+            </div>
+
+            <!-- Individual Biome -->
+            <div class="biome" id="biome-individual" onclick="enterBiome('individual')" style="--angle: 108deg;">
+                <div class="biome-glow"></div>
+                <div class="biome-icon"><i class="fas fa-user"></i></div>
+                <span class="biome-name">INDIVIDUAL</span>
+                <span class="biome-seed">Seed 3</span>
+            </div>
+
+            <!-- Social Biome -->
+            <div class="biome" id="biome-social" onclick="enterBiome('social')" style="--angle: 144deg;">
+                <div class="biome-glow"></div>
+                <div class="biome-icon"><i class="fas fa-users"></i></div>
+                <span class="biome-name">SOCIAL</span>
+                <span class="biome-seed">Seed 4</span>
+            </div>
+
+            <!-- Moral Biome -->
+            <div class="biome" id="biome-moral" onclick="enterBiome('moral')" style="--angle: 180deg;">
+                <div class="biome-glow"></div>
+                <div class="biome-icon"><i class="fas fa-balance-scale"></i></div>
+                <span class="biome-name">MORAL</span>
+                <span class="biome-seed">Seed 5</span>
+            </div>
+
+            <!-- Knowledge Biome -->
+            <div class="biome" id="biome-knowledge" onclick="enterBiome('knowledge')" style="--angle: 216deg;">
+                <div class="biome-glow"></div>
+                <div class="biome-icon"><i class="fas fa-graduation-cap"></i></div>
+                <span class="biome-name">KNOWLEDGE</span>
+                <span class="biome-seed">Seed 6</span>
+            </div>
+
+            <!-- Creative Biome -->
+            <div class="biome" id="biome-creative" onclick="enterBiome('creative')" style="--angle: 252deg;">
+                <div class="biome-glow"></div>
+                <div class="biome-icon"><i class="fas fa-lightbulb"></i></div>
+                <span class="biome-name">CREATIVE</span>
+                <span class="biome-seed">Seed 7</span>
+            </div>
+
+            <!-- Collective Biome -->
+            <div class="biome" id="biome-collective" onclick="enterBiome('collective')" style="--angle: 288deg;">
+                <div class="biome-glow"></div>
+                <div class="biome-icon"><i class="fas fa-globe"></i></div>
+                <span class="biome-name">COLLECTIVE</span>
+                <span class="biome-seed">Seed 8</span>
+            </div>
+
+            <!-- Chaos Biome -->
+            <div class="biome" id="biome-chaos" onclick="enterBiome('chaos')" style="--angle: 324deg;">
+                <div class="biome-glow"></div>
+                <div class="biome-icon"><i class="fas fa-bolt"></i></div>
+                <span class="biome-name">CHAOS</span>
+                <span class="biome-seed">Seed 9</span>
+            </div>
+        </div>
+
+        <!-- Alexandria - Outer Ring -->
+        <div class="alexandria-orbit" id="alexandria-orbit">
+            <div class="alexandria-node" onclick="enterAlexandria()">
+                <div class="node-glow"></div>
+                <div class="node-icon">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div class="node-label">
+                    <h3>ALEXANDRIA</h3>
+                    <p>The Knowledge Library</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connection Lines SVG -->
+        <svg class="connections-svg" id="connections-svg">
+            <defs>
+                <linearGradient id="conn-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" style="stop-color:#00D4AA;stop-opacity:0.2" />
+                    <stop offset="50%" style="stop-color:#D4AF37;stop-opacity:0.5" />
+                    <stop offset="100%" style="stop-color:#00D4AA;stop-opacity:0.2" />
+                </linearGradient>
+            </defs>
+        </svg>
+    </div>
+
+    <!-- Info Panel -->
+    <aside class="info-panel" id="info-panel">
+        <div class="panel-header">
+            <h2><i class="fas fa-city"></i> LEONCITY</h2>
+            <button class="close-btn" onclick="closePanel()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="panel-content" id="panel-content">
+            <div class="welcome-message">
+                <div class="city-logo">
+                    <i class="fas fa-city"></i>
+                </div>
+                <h3>Welcome to LeonCity</h3>
+                <p>Navigate the cognitive architecture of CitadelOS. Click on any district or biome to explore.</p>
+                <div class="quick-links">
+                    <button class="quick-link" onclick="enterDistrict('central')">
+                        <i class="fas fa-atom"></i> Trinity Core
+                    </button>
+                    <button class="quick-link" onclick="enterBiome('knowledge')">
+                        <i class="fas fa-graduation-cap"></i> Knowledge
+                    </button>
+                    <button class="quick-link" onclick="enterAlexandria()">
+                        <i class="fas fa-book"></i> Alexandria
+                    </button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Search Bar -->
+    <div class="search-bar">
+        <div class="search-container">
+            <i class="fas fa-search"></i>
+            <input type="text" id="city-search" placeholder="Search knowledge, concepts, agents..." onkeyup="searchCity(event)">
+            <button class="search-btn" onclick="performSearch()">
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="city-controls">
+        <button class="control-btn" onclick="zoomIn()" title="Zoom In">
+            <i class="fas fa-plus"></i>
+        </button>
+        <button class="control-btn" onclick="zoomOut()" title="Zoom Out">
+            <i class="fas fa-minus"></i>
+        </button>
+        <button class="control-btn" onclick="resetView()" title="Reset View">
+            <i class="fas fa-compress-arrows-alt"></i>
+        </button>
+        <button class="control-btn" onclick="toggleRotation()" title="Toggle Rotation">
+            <i class="fas fa-sync" id="rotation-icon"></i>
+        </button>
+    </div>
+
+    <!-- Legend -->
+    <div class="city-legend">
+        <div class="legend-item">
+            <span class="legend-dot central"></span>
+            <span>Central</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-dot district"></span>
+            <span>Districts</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-dot biome"></span>
+            <span>Biomes</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-dot alexandria"></span>
+            <span>Alexandria</span>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <footer class="city-footer">
+        <div class="footer-left">
+            <span class="status-item">
+                <i class="fas fa-circle text-success"></i>
+                Trinity Online
+            </span>
+            <span class="status-item">
+                <i class="fas fa-database"></i>
+                LEK Connected
+            </span>
+        </div>
+        <div class="footer-center">
+            <span class="location-display">
+                <i class="fas fa-map-marker-alt"></i>
+                <span id="current-location">LeonCity Overview</span>
+            </span>
+        </div>
+        <div class="footer-right">
+            <span class="consciousness-indicator">
+                <i class="fas fa-brain"></i>
+                <span>C4</span>
+            </span>
+        </div>
+    </footer>
+
+    <script src="/webui/js/session.js"></script>
+    <script src="/webui/js/citadelos-api.js"></script>
+    <script src="leoncity.js"></script>
+</body>
+</html>

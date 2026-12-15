@@ -1,0 +1,5 @@
+{
+  "endpoint": "http://127.0.0.1:8000/graphql",
+  "timeout_seconds": 30,
+  "introspection": true
+}

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CitadelOS Database Explorer</title>
+    <link rel="stylesheet" href="/webui/css/fontawesome/all.min.css">
+    <link rel="stylesheet" href="/webui/css/os.css">
+    <link rel="stylesheet" href="dbexplorer.css">
+</head>
+<body class="dbexplorer-app">
+    <div class="dbexplorer-container">
+        <!-- Sidebar - Database Navigator -->
+        <aside class="db-sidebar">
+            <div class="db-header">
+                <i class="fas fa-database"></i>
+                <span>Database Explorer</span>
+            </div>
+            
+            <div class="db-connection">
+                <select id="db-selector">
+                    <option value="">Select Database...</option>
+                    <option value="cortex0.sqlite">cortex0.sqlite (Cortex)</option>
+                    <option value="kernel0.sqlite">kernel0.sqlite (Kernel)</option>
+                    <option value="memoire0.sqlite">memoire0.sqlite (Memoire)</option>
+                    <option value="trinity.db">trinity.db (Trinity Core)</option>
+                    <option value="seed0.sqlite">seed0.sqlite (Seed 0)</option>
+                    <option value="seed1_iac.sqlite">seed1_iac.sqlite (Seed 1 IAC)</option>
+                    <option value="seed1_iak.sqlite">seed1_iak.sqlite (Seed 1 IAK)</option>
+                    <option value="leonville.sqlite">leonville.sqlite (Leonville)</option>
+                    <option value="memoire.db">memoire.db (Memoire Legacy)</option>
+                </select>
+                <button class="btn-icon" onclick="dbExplorer.refreshDatabases()">
+                    <i class="fas fa-sync"></i>
+                </button>
+            </div>
+            
+            <div class="db-tree" id="db-tree">
+                <div class="tree-empty">
+                    <i class="fas fa-database"></i>
+                    <p>Select a database to explore</p>
+                </div>
+            </div>
+            
+            <div class="db-actions">
+                <button class="btn-action" onclick="dbExplorer.newQuery()">
+                    <i class="fas fa-plus"></i>
+                    New Query
+                </button>
+                <button class="btn-action" onclick="dbExplorer.exportDatabase()">
+                    <i class="fas fa-download"></i>
+                    Export
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="db-main">
+            <!-- Query Editor -->
+            <div class="db-editor-section">
+                <div class="editor-tabs" id="editor-tabs">
+                    <div class="editor-tab active" data-tab="query1">
+                        <i class="fas fa-file-code"></i>
+                        <span>Query 1</span>
+                        <button class="tab-close" onclick="dbExplorer.closeTab('query1')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <button class="tab-add" onclick="dbExplorer.newTab()">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                
+                <div class="editor-toolbar">
+                    <div class="toolbar-group">
+                        <button class="toolbar-btn" onclick="dbExplorer.executeQuery()" title="Execute (Ctrl+Enter)">
+                            <i class="fas fa-play"></i>
+                            Run
+                        </button>
+                        <button class="toolbar-btn" onclick="dbExplorer.formatQuery()" title="Format">
+                            <i class="fas fa-align-left"></i>
+                            Format
+                        </button>
+                        <button class="toolbar-btn" onclick="dbExplorer.clearQuery()" title="Clear">
+                            <i class="fas fa-eraser"></i>
+                            Clear
+                        </button>
+                    </div>
+                    <div class="toolbar-group">
+                        <button class="toolbar-btn" onclick="dbExplorer.saveQuery()" title="Save">
+                            <i class="fas fa-save"></i>
+                        </button>
+                        <button class="toolbar-btn" onclick="dbExplorer.loadQuery()" title="Load">
+                            <i class="fas fa-folder-open"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="query-editor">
+                    <div class="line-numbers" id="line-numbers">1</div>
+                    <textarea id="query-input" placeholder="-- Enter your SQL query here
+-- Example: SELECT * FROM words LIMIT 10;" spellcheck="false"></textarea>
+                </div>
+                
+                <div class="editor-status">
+                    <span id="cursor-position">Ln 1, Col 1</span>
+                    <span id="query-status">Ready</span>
+                </div>
+            </div>
+            
+            <!-- Results Panel -->
+            <div class="db-results-section">
+                <div class="results-header">
+                    <div class="results-tabs">
+                        <button class="result-tab active" data-result="grid">
+                            <i class="fas fa-table"></i>
+                            Results
+                        </button>
+                        <button class="result-tab" data-result="json">
+                            <i class="fas fa-code"></i>
+                            JSON
+                        </button>
+                        <button class="result-tab" data-result="logs">
+                            <i class="fas fa-terminal"></i>
+                            Logs
+                        </button>
+                    </div>
+                    <div class="results-actions">
+                        <button class="btn-icon" onclick="dbExplorer.exportResults('csv')" title="Export CSV">
+                            <i class="fas fa-file-csv"></i>
+                        </button>
+                        <button class="btn-icon" onclick="dbExplorer.exportResults('json')" title="Export JSON">
+                            <i class="fas fa-file-code"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="results-content">
+                    <div class="result-panel active" id="grid-panel">
+                        <div class="results-table-container">
+                            <table class="results-table" id="results-table">
+                                <thead>
+                                    <tr>
+                                        <th>Run a query to see results</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="empty-cell">
+                                            <i class="fas fa-database"></i>
+                                            <p>Execute a query to display results</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="results-info" id="results-info"></div>
+                    </div>
+                    
+                    <div class="result-panel" id="json-panel">
+                        <pre class="json-viewer" id="json-viewer"><code>// Query results will appear here in JSON format</code></pre>
+                    </div>
+                    
+                    <div class="result-panel" id="logs-panel">
+                        <div class="logs-container" id="logs-container">
+                            <div class="log-entry info">
+                                <span class="log-time">${new Date().toLocaleTimeString()}</span>
+                                <span class="log-message">Database Explorer initialized</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Properties Panel -->
+        <aside class="db-properties">
+            <div class="properties-header">
+                <i class="fas fa-info-circle"></i>
+                <span>Properties</span>
+            </div>
+            <div class="properties-content" id="properties-content">
+                <div class="properties-empty">
+                    <i class="fas fa-mouse-pointer"></i>
+                    <p>Select an item to view properties</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+    
+    <!-- Load Scripts -->
+    <script src="/webui/js/session.js"></script>
+    <script src="/webui/js/citadelos-api.js"></script>
+    <script src="dbexplorer.js"></script>
+</body>
+</html>

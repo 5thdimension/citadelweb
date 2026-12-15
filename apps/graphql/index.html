@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CitadelOS GraphQL Playground</title>
+    <link rel="stylesheet" href="/webui/css/fontawesome/all.min.css">
+    <link rel="stylesheet" href="/webui/css/os.css">
+    <link rel="stylesheet" href="graphql.css">
+</head>
+<body class="graphql-app">
+    <div class="graphql-container">
+        <!-- Header -->
+        <header class="graphql-header">
+            <div class="header-left">
+                <i class="fas fa-project-diagram"></i>
+                <span>GraphQL Playground</span>
+                <span class="header-badge">CitadelOS API</span>
+            </div>
+            <div class="header-right">
+                <button class="header-btn" onclick="graphql.showDocs()">
+                    <i class="fas fa-book"></i>
+                    Docs
+                </button>
+                <button class="header-btn" onclick="graphql.showHistory()">
+                    <i class="fas fa-history"></i>
+                    History
+                </button>
+                <button class="header-btn primary" onclick="graphql.executeQuery()">
+                    <i class="fas fa-play"></i>
+                    Execute
+                </button>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <div class="graphql-main">
+            <!-- Query Editor -->
+            <div class="editor-section">
+                <div class="section-header">
+                    <span>Query</span>
+                    <div class="section-actions">
+                        <button class="btn-icon" onclick="graphql.prettify()" title="Prettify">
+                            <i class="fas fa-magic"></i>
+                        </button>
+                        <button class="btn-icon" onclick="graphql.copyQuery()" title="Copy">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                        <button class="btn-icon" onclick="graphql.clearQuery()" title="Clear">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="query-editor">
+                    <div class="line-numbers" id="query-line-numbers">1</div>
+                    <textarea id="query-input" placeholder="# Write your GraphQL query here
+# Press Ctrl+Enter to execute
+
+query {
+  health {
+    status
+    trinityStatus
+    services {
+      cortex
+      kernel
+      memoire
+    }
+  }
+}" spellcheck="false"></textarea>
+                </div>
+                
+                <!-- Variables Editor -->
+                <div class="variables-section">
+                    <div class="variables-header" onclick="graphql.toggleVariables()">
+                        <i class="fas fa-chevron-down" id="variables-chevron"></i>
+                        <span>Variables</span>
+                        <span class="variables-hint">JSON format</span>
+                    </div>
+                    <div class="variables-editor" id="variables-editor">
+                        <div class="line-numbers small" id="vars-line-numbers">1</div>
+                        <textarea id="variables-input" placeholder='{
+  "variableName": "value"
+}' spellcheck="false"></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Result Viewer -->
+            <div class="result-section">
+                <div class="section-header">
+                    <span>Result</span>
+                    <div class="section-actions">
+                        <button class="btn-icon" onclick="graphql.copyResult()" title="Copy Result">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                        <button class="btn-icon" onclick="graphql.downloadResult()" title="Download JSON">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="result-viewer">
+                    <pre id="result-output"><code class="result-placeholder">
+{
+  "data": {
+    "message": "Execute a query to see results"
+  }
+}
+                    </code></pre>
+                </div>
+                
+                <!-- Response Info -->
+                <div class="response-info" id="response-info">
+                    <span class="status-badge" id="status-badge">Ready</span>
+                    <span id="response-time"></span>
+                    <span id="response-size"></span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Schema Documentation Panel -->
+        <aside class="docs-panel" id="docs-panel">
+            <div class="docs-header">
+                <span>Documentation</span>
+                <button class="btn-icon" onclick="graphql.hideDocs()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="docs-content" id="docs-content">
+                <div class="docs-loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <span>Loading schema...</span>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- History Panel -->
+        <aside class="history-panel" id="history-panel">
+            <div class="history-header">
+                <span>History</span>
+                <button class="btn-icon" onclick="graphql.hideHistory()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="history-content" id="history-content">
+                <div class="history-empty">
+                    <i class="fas fa-history"></i>
+                    <p>No queries yet</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="/webui/js/session.js"></script>
+    <script src="/webui/js/citadelos-api.js"></script>
+    <script src="graphql.js"></script>
+</body>
+</html>

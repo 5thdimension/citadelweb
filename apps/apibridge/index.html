@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CKM API — CitadelOS</title>
+    <link rel="stylesheet" href="/webui/css/fontawesome/all.min.css">
+    <link rel="stylesheet" href="/webui/css/os.css">
+    <link rel="stylesheet" href="apibridge.css">
+</head>
+<body class="bridge-app">
+    <header class="bridge-header">
+        <div class="bridge-brand">
+            <i class="fas fa-project-diagram"></i>
+            <div>
+                <h1>CKM API</h1>
+                <p>The canonical UI of the CKM API — every door of <code>ckm_api.py</code> plus the immutable plane, through the gate</p>
+            </div>
+        </div>
+        <nav class="bridge-tabs">
+            <button class="bridge-tab active" data-tab="bridge" onclick="switchTab('bridge')"><i class="fas fa-network-wired"></i> Doors</button>
+            <button class="bridge-tab" data-tab="resources" onclick="switchTab('resources')"><i class="fas fa-microchip"></i> Resources</button>
+        </nav>
+    </header>
+
+    <main class="bridge-main">
+        <!-- ============ API BRIDGE ============ -->
+        <section class="bridge-panel active" id="panel-bridge">
+            <aside class="bridge-groups" id="bridge-groups"></aside>
+            <div class="bridge-detail">
+                <div class="bridge-filter">
+                    <input id="bridge-filter" type="search" autocomplete="off"
+                           placeholder="filter 123 doors — path, method, guard…"
+                           oninput="Bridge.filter(this.value)">
+                    <span id="bridge-count" class="dim"></span>
+                </div>
+                <table class="bridge-endpoints" id="bridge-endpoints"></table>
+                <div class="bridge-call">
+                    <div class="bridge-call-head">
+                        <span id="bridge-call-status">Select an endpoint and press CALL — the gate session travels with every request.</span>
+                        <div class="bridge-params" id="bridge-params"></div>
+                    </div>
+                    <textarea id="bridge-body" class="bridge-body" placeholder='JSON body for POST/PUT (optional) — e.g. {"text": "…"}' spellcheck="false"></textarea>
+                    <div class="bridge-actions">
+                        <button class="call-btn ghost" onclick="Bridge.curl()">COPY CURL</button>
+                        <span class="dim">Ctrl+Enter to call</span>
+                    </div>
+                    <pre class="bridge-response" id="bridge-response"></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ RESOURCES ============ -->
+        <section class="bridge-panel" id="panel-resources">
+            <div class="res-grid">
+                <div class="res-card">
+                    <h3><i class="fas fa-server"></i> Host — /dev/sda (Mint OS)</h3>
+                    <p class="res-note">The WebOS runs <em>inside</em> the host browser and uses host resources: the system browser itself, APT packages
+                    (<code>sqlite3</code>, <code>hnswlib</code>, Python 3.13), and the host kernel. The browser is the WASM host — no Node.js
+                    runtime is authorized anywhere in the model.</p>
+                    <div class="res-row"><span>Root disk</span><span class="good">/dev/sda2 — ext4, OS</span></div>
+                    <div class="res-row"><span>Browser</span><span class="good">system browser (this surface)</span></div>
+                    <div class="res-row"><span>Kernel</span><span id="res-kernel" class="good">host kernel — mq-deadline</span></div>
+                </div>
+
+                <div class="res-card">
+                    <h3><i class="fas fa-hdd"></i> MicroOS — /dev/sdb (CitadelOS)</h3>
+                    <p class="res-note">The MicroOS itself lives on the project disk: the codebase at
+                    <code>/media/leon/Backup/opt/iac_v3.2.0</code> and <strong>all data under <code>L-OMEGA/</code></strong>
+                    (Invariant 7 — the root and code tree are data-free).</p>
+                    <div class="res-row"><span>Project disk</span><span class="good">/dev/sdb1 — ext4, 2 TB</span></div>
+                    <div class="res-row"><span>Codebase</span><span>iac_v3.2.0 (Python 3.13 · C · Rust · WASM)</span></div>
+                    <div class="res-row"><span>Data boundary</span><span class="good">L-OMEGA/ — every DB, log, audit</span></div>
+                    <div class="res-row"><span>IPC</span><span class="good">Bifrost — UNIX-DGRAM /tmp/iac_bifrost.sock</span></div>
+                </div>
+
+                <div class="res-card">
+                    <h3><i class="fas fa-microchip"></i> Hardware profile (live)</h3>
+                    <div class="res-row"><span>Board</span><span id="hw-board">—</span></div>
+                    <div class="res-row"><span>CPU</span><span id="hw-cpu">—</span></div>
+                    <div class="res-row"><span>Cores</span><span id="hw-cores">—</span></div>
+                    <div class="res-row"><span>GPU</span><span id="hw-gpu">—</span></div>
+                    <div class="res-row"><span>Memory</span><span id="hw-ram">—</span></div>
+                    <div class="res-row"><span>Profile</span><span id="hw-profile" class="good">—</span></div>
+                </div>
+
+                <div class="res-card">
+                    <h3><i class="fas fa-heartbeat"></i> Service fleet (live)</h3>
+                    <div id="res-services"><div class="res-row dim">reading the fleet…</div></div>
+                </div>
+
+                <div class="res-card">
+                    <h3><i class="fas fa-book"></i> The canonicals (rank 0 down)</h3>
+                    <div class="res-row"><span>Constitution</span><span>docs/IAC_TECHNOLOGIE_DOCTRINE.md</span></div>
+                    <div class="res-row"><span>Structure</span><span>docs/TRINITY_CKM_CANONICAL.md</span></div>
+                    <div class="res-row"><span>Routing</span><span>docs/SACRED_GEOMETRY_SEMANTIC_ROUTER.md</span></div>
+                    <div class="res-row"><span>Transport</span><span>docs/BIFROST_CANONICAL.md</span></div>
+                    <div class="res-row"><span>Naming</span><span>docs/CANONICAL_NAMING_REGISTRY.md</span></div>
+                    <div class="res-row"><span>V7 overlay</span><span>docs/IAC_TRINITY_CKM_V7.md</span></div>
+                </div>
+
+                <div class="res-card">
+                    <h3><i class="fas fa-microchip"></i> WebOS runtime — WASM, no Node</h3>
+                    <p class="res-note">This desktop's JavaScript runs in the system browser — the
+                    <strong>WASM host</strong>. Node.js / Node is not authorized anywhere in the tree
+                    (Doctrine Article 10B); the model's JS capabilities (nlp.js, tf.js-GRU, SQLite)
+                    are served by the <code>core/wasm/*</code> wrappers at the gate.</p>
+                    <div class="res-row"><span>Runtime</span><span class="good" id="res-runtime">browser · WASM</span></div>
+                    <div class="res-row"><span>Node.js</span><span class="good">not authorized</span></div>
+                    <div class="res-row"><span>WASM wrappers</span><span>nlp.js · tf.js-GRU · SQLite · PQC · quantum</span></div>
+                    <div class="res-row"><span>IGPU</span><span>WebGL/WebGPU tensor offload (HD 500)</span></div>
+                </div>
+
+                <div class="res-card">
+                    <h3><i class="fas fa-terminal"></i> Lifecycle scripts</h3>
+                    <div class="res-row"><span>start.sh</span><span>launches the fleet, pins affinity, builds the V7 surfaces</span></div>
+                    <div class="res-row"><span>stop.sh</span><span>halts every service, removes the Bifrost socket</span></div>
+                    <div class="res-row"><span>init.sh</span><span>preflight → checkpoint → repair → start → verify</span></div>
+                    <div class="res-row"><span>Naming</span><span>canonical registry — one concern, one home</span></div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="/webui/js/session.js"></script>
+    <script src="/webui/js/citadelos-api.js"></script>
+    <script src="apibridge.js"></script>
+</body>
+</html>

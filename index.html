@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#06080d">
+    <title>CitadelOS — WebOS Edition</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png">
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" href="/webui/css/fontawesome/all.min.css">
+    <link rel="stylesheet" href="/webui/css/shell.css">
+    <script>window.__citadelErrors = []; window.__CITADELOS_EDITION__ = 'webos';</script>
+    <style>#settings-toggle, #settings-menu, #logout-btn, #install-btn, #settings-logout, #settings-install, #user-logout { display:none !important; }</style>
+</head>
+<body>
+    <div id="shell" class="shell">
+        <aside class="sidenav" id="sidenav">
+            <div class="brand">
+                <i class="fas fa-atom"></i>
+                <div class="brand-text">
+                    <strong>CitadelOS</strong>
+                    <span>WebOS Edition · read-only</span>
+                </div>
+            </div>
+
+            <nav class="nav" aria-label="Primary">
+                <button class="nav-btn" type="button" data-route="desktop"><i class="fas fa-user-astronaut"></i><span>HUD</span></button>
+                <button class="nav-btn" type="button" data-route="apps"><i class="fas fa-th-large"></i><span>Apps</span></button>
+                <button class="nav-btn" type="button" data-route="settings" id="settings-toggle" aria-expanded="false">
+                    <i class="fas fa-sliders"></i><span>Settings</span><i class="fas fa-chevron-down caret"></i>
+                </button>
+                <div class="submenu" id="settings-menu">
+                    <button class="sub-btn" type="button" data-settings="system">Système</button>
+                    <button class="sub-btn" type="button" data-settings="services">Services</button>
+                    <button class="sub-btn" type="button" data-settings="metrics">Métriques certifiées</button>
+                    <button class="sub-btn" type="button" data-settings="logs">Logs &amp; audit</button>
+                    <button class="sub-btn" type="button" data-settings="telemetry">Télémétrie</button>
+                    <button class="sub-btn" type="button" data-settings="about">À propos</button>
+                </div>
+                <div class="builtin-apps" id="builtin-apps"></div>
+            </nav>
+
+            <div class="sidenav-foot">
+                <span class="dot"></span>
+                <span>127.0.0.1:9000 · webos</span>
+            </div>
+        </aside>
+
+        <div class="shell-main">
+            <header class="topbar">
+                <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Toggle navigation"><i class="fas fa-bars"></i></button>
+                <span id="page-title" class="page-title">Dashboard</span>
+                <div class="topbar-right">
+                    <span class="badge" id="grant-badge">WEBOS_USER · read-only</span>
+                    <span class="chip" id="session-chip">host session</span>
+                </div>
+            </header>
+            <main id="view" class="view" aria-live="polite"></main>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card" id="modal-card"></div></div>
+
+    <script src="/webos/js/session.js"></script>
+    <script src="/webos/js/citadelos-api.js"></script>
+    <script src="/webos/js/shell.js"></script>
+    <script>
+        (function () {
+            var btn = document.getElementById('menu-btn');
+            var nav = document.getElementById('sidenav');
+            if (btn && nav) btn.addEventListener('click', function () { nav.classList.toggle('open'); });
+            window.addEventListener('error', function (e) { (window.__citadelErrors = window.__citadelErrors || []).push(e.message || 'script error'); });
+            window.addEventListener('unhandledrejection', function (e) { (window.__citadelErrors = window.__citadelErrors || []).push(String((e.reason && e.reason.message) || e.reason || 'rejection')); });
+        })();
+    </script>
+<script src="/webos/js/pwa.js"></script>
+</body>
+</html>

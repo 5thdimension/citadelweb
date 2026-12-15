@@ -1,0 +1,8 @@
+{
+  "vault": "L-OMEGA/knowledge",
+  "default_view": "editor",
+  "page_size": 25,
+  "_schema": {
+    "default_view": { "options": ["editor", "preview"] }
+  }
+}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRINITY — CitadelOS</title>
+    <link rel="stylesheet" href="/webui/css/fontawesome/all.min.css">
+    <link rel="stylesheet" href="/webui/css/os.css">
+    <link rel="stylesheet" href="trinity.css">
+</head>
+<body class="trinity-app">
+    <div class="trinity-container">
+        <header class="trinity-header">
+            <div class="brand">
+                <i class="fas fa-atom" aria-hidden="true"></i>
+                <div class="brand-text">
+                    <h1>TRINITY</h1>
+                    <p>UI of TRINITY Rust — the three poles over Bifrost</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <span class="pill" id="overall-state">…</span>
+                <button class="btn" id="refresh-btn" type="button"><i class="fas fa-sync"></i> Refresh</button>
+                <button class="btn" id="auto-btn" type="button" aria-pressed="true"><i class="fas fa-clock"></i> Auto 10s</button>
+            </div>
+        </header>
+
+        <div class="error-banner hidden" id="error-banner" role="alert"></div>
+
+        <main class="grid">
+            <section class="card span-3">
+                <div class="card-head"><h2><i class="fas fa-project-diagram"></i> Poles</h2><span class="muted" id="poles-updated">—</span></div>
+                <div class="pole-grid" id="poles"></div>
+            </section>
+
+            <section class="card span-2">
+                <div class="card-head"><h2><i class="fas fa-square-root-alt"></i> Physics</h2><span class="muted">live · /api/webos/system/physics</span></div>
+                <div class="metric-grid" id="physics"></div>
+            </section>
+
+            <section class="card span-2">
+                <div class="card-head"><h2><i class="fas fa-shield-alt"></i> DSK &amp; ReflexWall</h2><span class="muted">live · /api/webos/dsk/status</span></div>
+                <div class="metric-grid" id="dsk"></div>
+            </section>
+
+            <section class="card span-3">
+                <div class="card-head"><h2><i class="fas fa-server"></i> Services</h2><span class="muted" id="services-count">—</span></div>
+                <div class="table-wrap"><table class="data-table" id="services"></table></div>
+            </section>
+
+            <section class="card span-2">
+                <div class="card-head"><h2><i class="fas fa-microchip"></i> Hardware</h2><span class="muted">live · /api/webos/system/hardware</span></div>
+                <div class="metric-grid" id="hardware"></div>
+            </section>
+
+            <section class="card span-3">
+                <div class="card-head"><h2><i class="fas fa-award"></i> Certified invariants</h2><span class="muted">live · /api/webos/v6/certified_invariants</span></div>
+                <div id="invariants" class="invariant-list"></div>
+            </section>
+        </main>
+
+        <footer class="trinity-footer">
+            <span id="last-update">never</span>
+            <span class="sep">·</span>
+            <span>same origin · gate session · no cached /api</span>
+        </footer>
+    </div>
+
+    <script src="/webui/js/session.js"></script>
+    <script src="/webui/js/citadelos-api.js"></script>
+    <script src="trinity.js"></script>
+</body>
+</html>

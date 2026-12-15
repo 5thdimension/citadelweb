@@ -1,0 +1,79 @@
+/* CitadelOS API Bridge — styles */
+
+.bridge-app { display: flex; flex-direction: column; height: 100%; background: #0A0A0F; color: #E8E8F0; font-family: 'JetBrains Mono', monospace; }
+
+.bridge-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.02); }
+.bridge-brand { display: flex; gap: 12px; align-items: center; }
+.bridge-brand i { font-size: 26px; color: #00D4AA; }
+.bridge-brand h1 { font-size: 16px; margin: 0; letter-spacing: 1px; }
+.bridge-brand p { font-size: 10px; margin: 2px 0 0; color: rgba(232,232,240,0.55); }
+.bridge-tabs { display: flex; gap: 8px; }
+.bridge-tab { background: none; border: 1px solid rgba(255,255,255,0.12); color: rgba(232,232,240,0.7); padding: 7px 14px; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 11px; }
+.bridge-tab.active { border-color: #00D4AA; color: #00D4AA; background: rgba(0,212,170,0.08); }
+
+.bridge-main { flex: 1; overflow: hidden; }
+.bridge-panel { display: none; height: 100%; }
+.bridge-panel.active { display: flex; }
+
+/* ---- bridge ---- */
+.bridge-groups { width: 210px; border-right: 1px solid rgba(255,255,255,0.08); overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+.bridge-group-btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: none; border: 1px solid transparent; color: rgba(232,232,240,0.75); padding: 8px 10px; border-radius: 7px; cursor: pointer; font-family: inherit; font-size: 11px; text-align: left; }
+.bridge-group-btn:hover { background: rgba(255,255,255,0.04); }
+.bridge-group-btn.active { border-color: rgba(0,212,170,0.5); color: #00D4AA; background: rgba(0,212,170,0.07); }
+.bridge-group-btn .count { font-size: 10px; color: rgba(232,232,240,0.45); }
+
+.bridge-detail { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.bridge-endpoints { width: 100%; border-collapse: collapse; font-size: 11px; }
+.bridge-endpoints th { text-align: left; padding: 8px 10px; color: rgba(232,232,240,0.5); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; font-size: 9px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.bridge-endpoints td { padding: 6px 10px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+.bridge-endpoints .path { color: #E8E8F0; }
+.method { padding: 2px 6px; border-radius: 4px; font-size: 9px; font-weight: 600; }
+.m-get { background: rgba(59,130,246,0.18); color: #60A5FA; }
+.m-post { background: rgba(16,185,129,0.18); color: #34D399; }
+.m-delete { background: rgba(239,68,68,0.18); color: #F87171; }
+.m-put, .m-patch { background: rgba(245,158,11,0.18); color: #FBBF24; }
+.guard { padding: 2px 6px; border-radius: 4px; font-size: 9px; }
+.guard.open { background: rgba(255,255,255,0.07); color: rgba(232,232,240,0.6); }
+.guard.session { background: rgba(59,130,246,0.18); color: #60A5FA; }
+.guard.admin { background: rgba(245,158,11,0.18); color: #FBBF24; }
+.guard.citadel { background: rgba(139,92,246,0.18); color: #A78BFA; }
+.call-btn { background: rgba(0,212,170,0.12); border: 1px solid rgba(0,212,170,0.4); color: #00D4AA; padding: 3px 12px; border-radius: 5px; cursor: pointer; font-family: inherit; font-size: 10px; }
+.call-btn:hover { background: rgba(0,212,170,0.22); }
+
+.bridge-call { border-top: 1px solid rgba(255,255,255,0.08); padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; max-height: 46%; overflow: auto; }
+.bridge-call-head { display: flex; flex-direction: column; gap: 6px; }
+#bridge-call-status { font-size: 10px; color: rgba(232,232,240,0.6); }
+.bridge-params { display: flex; gap: 10px; flex-wrap: wrap; font-size: 10px; color: rgba(232,232,240,0.6); }
+.bridge-params input { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); color: #E8E8F0; border-radius: 5px; padding: 3px 7px; font-family: inherit; font-size: 10px; width: 120px; }
+.bridge-body { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); color: #E8E8F0; border-radius: 7px; padding: 8px 10px; font-family: inherit; font-size: 10px; min-height: 34px; resize: vertical; }
+.bridge-response { background: #050508; border: 1px solid rgba(255,255,255,0.08); border-radius: 7px; padding: 10px 12px; font-size: 10px; line-height: 1.5; overflow: auto; max-height: 220px; margin: 0; white-space: pre-wrap; word-break: break-all; color: rgba(232,232,240,0.85); }
+.dim { color: rgba(232,232,240,0.4); }
+
+/* ---- resources ---- */
+#panel-resources { overflow: auto; padding: 16px; display: none; }
+#panel-resources.active { display: block; }
+.res-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.res-card { background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px 16px; }
+.res-card h3 { font-size: 12px; margin: 0 0 8px; color: #00D4AA; letter-spacing: 0.5px; }
+.res-card h3 i { margin-right: 6px; }
+.res-note { font-size: 10px; line-height: 1.6; color: rgba(232,232,240,0.6); margin: 0 0 10px; }
+.res-note code { background: rgba(255,255,255,0.07); padding: 1px 5px; border-radius: 4px; font-size: 9px; }
+.res-row { display: flex; justify-content: space-between; gap: 10px; font-size: 10px; padding: 4px 0; border-top: 1px solid rgba(255,255,255,0.05); }
+.res-row span:first-child { color: rgba(232,232,240,0.55); }
+.res-row span:last-child { color: #E8E8F0; text-align: right; }
+.res-row .good { color: #00D4AA; }
+.res-row .bad { color: #EF4444; }
+
+.ep-row { cursor: pointer; }
+.ep-row:hover { background: rgba(255,255,255,0.03); }
+.ep-row.selected { background: rgba(0,212,170,0.07); }
+.ep-row.selected .path { color: #00D4AA; }
+
+/* ---- filter + actions (123 doors need a map, not a wall) ---- */
+.bridge-filter { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+.bridge-filter input { flex: 1; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); color: #E8E8F0; border-radius: 6px; padding: 6px 10px; font-family: inherit; font-size: 11px; outline: none; }
+.bridge-filter input:focus { border-color: rgba(0,212,170,0.55); }
+.bridge-filter #bridge-count { font-size: 10px; white-space: nowrap; }
+.bridge-actions { display: flex; align-items: center; gap: 10px; padding: 6px 12px; }
+.call-btn.ghost { background: none; border-color: rgba(255,255,255,0.18); color: rgba(232,232,240,0.7); }
+.call-btn.ghost:hover { border-color: rgba(0,212,170,0.5); color: #00D4AA; }

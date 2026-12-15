@@ -1,0 +1,9 @@
+{
+  "gate": "http://127.0.0.1:8000",
+  "refresh_seconds": 15,
+  "show_logs": false,
+  "theme": "dark",
+  "_schema": {
+    "theme": { "options": ["dark", "light"] }
+  }
+}

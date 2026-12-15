@@ -1,0 +1,9 @@
+{
+  "library": "alexandria",
+  "limit": 50,
+  "view": "grid",
+  "_schema": {
+    "library": { "options": ["alexandria", "omnipotent"] },
+    "view": { "options": ["grid", "list"] }
+  }
+}
