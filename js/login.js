@@ -99,6 +99,10 @@
                     '    <button class="login-submit" id="login-submit" type="button">',
                     '      <i class="fas fa-paper-plane"></i><span>Sign in with Telegram</span>',
                     '    </button>',
+                    '    <p class="login-note">…or send <code>/login</code> to <a href="https://t.me/iac_leon_bot" target="_blank" rel="noopener">@iac_leon_bot</a> and enter its code:</p>',
+                    '    <label for="tg-code-input">CitadelOS code</label>',
+                    '    <input type="text" id="tg-code-input" name="tgcode" autocomplete="off" spellcheck="false" placeholder="05ec3c7345">',
+                    '    <button class="login-submit" id="tg-code-btn" type="button"><i class="fas fa-key"></i><span>Receive my session</span></button>',
                     '    <p class="login-note">',
                     '      Open this Mini App from the Telegram bot menu. Your Telegram',
                     '      identity is verified by the LOCAL Gate, which issues the',
@@ -108,6 +112,10 @@
                     '</div>'
                 ].join('\n');
                 el('login-submit').addEventListener('click', function () { Login.miniApp(); });
+                var codeBtn = el('tg-code-btn');
+                if (codeBtn) codeBtn.addEventListener('click', function () { Login.botLogin(el('tg-code-input').value); });
+                var codeInput = el('tg-code-input');
+                if (codeInput) codeInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); Login.botLogin(codeInput.value); } });
             }
             this.showError(message || '');
         },
@@ -179,6 +187,47 @@
                 this.hide();
                 if (window.CitadelShell && window.CitadelShell.enter) window.CitadelShell.enter(data);
                 return true;
+            } catch (error) {
+                this.showError(this._errorMessage(error));
+                return false;
+            } finally {
+                this.setBusy(false);
+            }
+        },
+
+        // Bot /login door: @iac_leon_bot registers a single-use nonce at the
+        // LOCAL gate (POST /api/auth/telegram, X-Bot-Token machine leg) with
+        // a Citadel grant attached. The browser holding the code polls
+        // GET /api/auth/telegram/poll?nonce=… and exchanges it for the real
+        // session (same RBAC/grant payload as the Mini App door).
+        botLogin: async function (raw) {
+            var code = String(raw || '').trim();
+            if (!code) { this.showTelegram('Enter the code from @iac_leon_bot (/login).'); return false; }
+            if (!el('login-error')) this.showTelegram();
+            this.showError('');
+            this.setBusy(true);
+            var variants = [code, code.toLowerCase(), code.toUpperCase()].filter(function (v, i, a) { return a.indexOf(v) === i; });
+            var deadline = Date.now() + 120000, vi = 0;
+            try {
+                while (Date.now() < deadline) {
+                    var nonce = variants[vi % variants.length]; vi++;
+                    var response = await fetch('/api/webos/auth/telegram/poll?nonce=' + encodeURIComponent(nonce));
+                    var data = await response.json().catch(function () { return {}; });
+                    if (data && data.token) {
+                        var api = window.citadelOSAPI;
+                        if (api) {
+                            api.auth = { token: data.token, username: data.username, role: data.role, citadel_grant: data.citadel_grant };
+                            api.setAuthHeader();
+                            try { localStorage.setItem('citadelos_auth', JSON.stringify(api.auth)); } catch (e) { /* ignore */ }
+                        }
+                        this.hide();
+                        if (window.CitadelShell && window.CitadelShell.enter) window.CitadelShell.enter(data);
+                        return true;
+                    }
+                    await new Promise(function (r) { setTimeout(r, 2000); });
+                }
+                this.showError('Code not recognized or expired — send /login to @iac_leon_bot again.');
+                return false;
             } catch (error) {
                 this.showError(this._errorMessage(error));
                 return false;
@@ -272,6 +321,10 @@
     if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
         try { window.Telegram.WebApp.ready(); } catch (e) { /* ignore */ }
         Login.miniApp();
+    } else {
+        // Deep link from the bot: /?nonce=<code> — receive the session now.
+        var m = /[?&]nonce=([^&#]+)/.exec(window.location.search || '');
+        if (m) Login.botLogin(decodeURIComponent(m[1]));
     }
 
     // Surface a load/runtime failure on the gate itself — a blank or frozen
