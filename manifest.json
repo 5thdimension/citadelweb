@@ -2,14 +2,16 @@
   "id": "/",
   "name": "CitadelOS — Sovereign Intelligence Operating System",
   "short_name": "CitadelOS",
+  "lang": "en",
+  "dir": "ltr",
   "description": "CitadelOS Web Edition — the gate of the iAc forteresse. The Rust Citadel grants the session, then Dashboard, Apps and Settings open.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#05060a",
-  "theme_color": "#05060a",
+  "background_color": "#06080d",
+  "theme_color": "#06080d",
   "categories": ["productivity", "utilities"],
   "icons": [
     {

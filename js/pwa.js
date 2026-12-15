@@ -22,19 +22,102 @@ if (typeof window === 'undefined' || typeof document === 'undefined') {
     var SW_PATH = '/sw.js';
     var SW_SCOPE = '/';
 
+    var hadController = ('serviceWorker' in navigator) && !!navigator.serviceWorker.controller;
+    var reloading = false;
+    var deferredInstallPrompt = null;
+
+    function isStandalone() {
+        return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    }
+
+    function installButton() {
+        var btn = document.getElementById('install-btn');
+        if (btn) return btn;
+        btn = document.getElementById('citadel-pwa-install');
+        if (btn) return btn;
+        btn = document.createElement('button');
+        btn.id = 'citadel-pwa-install';
+        btn.type = 'button';
+        btn.textContent = 'Install CitadelOS';
+        btn.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:9999;display:none;' +
+            'padding:10px 18px;border-radius:999px;border:1px solid #2b3242;background:#06080d;color:#e8ecf3;' +
+            'font:600 14px/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45)';
+        btn.addEventListener('click', function () { promptInstall(); });
+        if (document.body) document.body.appendChild(btn);
+        return btn;
+    }
+
+    function promptInstall() {
+        if (isStandalone()) return Promise.resolve('standalone');
+        if (!deferredInstallPrompt) return Promise.resolve('unavailable');
+        var promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        promptEvent.prompt();
+        return promptEvent.userChoice.then(function (choice) {
+            hideInstallButton();
+            return choice.outcome;
+        }).catch(function () { return 'dismissed'; });
+    }
+
+    function showInstallButton() {
+        if (isStandalone()) return;
+        installButton().style.display = '';
+    }
+
+    function hideInstallButton() {
+        var btn = document.getElementById('citadel-pwa-install');
+        if (btn) btn.style.display = 'none';
+    }
+
+    // Public install surface for the shell. The cloud shell hides its own
+    // install controls; this prompt only appears when the browser offers
+    // installation and never while already running standalone.
+    window.CitadelPWA = {
+        install: promptInstall,
+        isStandalone: isStandalone,
+        canInstall: function () { return !!deferredInstallPrompt; }
+    };
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        showInstallButton();
+    });
+    window.addEventListener('appinstalled', function () {
+        deferredInstallPrompt = null;
+        hideInstallButton();
+    });
+
     function registerServiceWorker() {
         if (!('serviceWorker' in navigator)) {
             console.info('[CitadelOS-PWA] Service workers unavailable — the desktop runs online-only.');
             return;
         }
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+            // A waiting worker took control: reload once so the page runs
+            // the new shell instead of a mix of old and new assets. Skipped
+            // on first install (no controller existed when this page loaded).
+            if (hadController && !reloading) {
+                reloading = true;
+                window.location.reload();
+            }
+        });
         window.addEventListener('load', function () {
             navigator.serviceWorker.register(SW_PATH, { scope: SW_SCOPE }).then(function (reg) {
+                function checkForUpdate() {
+                    reg.update().catch(function () { /* offline or transient */ });
+                }
+                window.addEventListener('focus', checkForUpdate);
+                document.addEventListener('visibilitychange', function () {
+                    if (document.visibilityState === 'visible') checkForUpdate();
+                });
+                setInterval(checkForUpdate, 60 * 60 * 1000);
                 reg.addEventListener('updatefound', function () {
                     var sw = reg.installing;
                     if (!sw) return;
                     sw.addEventListener('statechange', function () {
-                        // A new worker is waiting: take it, then let the page
-                        // pick it up on the next navigation.
+                        // A new worker is waiting: take it now; the
+                        // controllerchange handler above reloads into it.
                         if (sw.state === 'installed' && navigator.serviceWorker.controller) {
                             sw.postMessage('SKIP_WAITING');
                         }
