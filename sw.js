@@ -13,28 +13,28 @@
  *               from cache, refreshed in the background.
  *
  * Scope is the whole origin ('/') — the shell serves the worker at /sw.js
- * with `Service-Worker-Allowed: /`, so the fontawesome tree under /webui/css
+ * with `Service-Worker-Allowed: /`, so the fontawesome tree under /css
  * is covered too.
  */
 
 const VERSION = 'citadelos-cloud-v1';
 const SHELL_CACHE = `citadelos-shell-${VERSION}`;
 const RUNTIME_CACHE = `citadelos-runtime-${VERSION}`;
-const SHELL_ENTRY = '/webui/os/index.html';
-const CATALOG_PATH = '/webui/os/apps/catalog.json';
+const SHELL_ENTRY = '/index.html';
+const CATALOG_PATH = '/apps/catalog.json';
 
 const PRECACHE = [
     SHELL_ENTRY,
     '/',
-    '/webui/os/css/shell.css',
-    '/webui/os/js/citadelos-api.js',
-    '/webui/os/js/session.js',
-    '/webui/os/js/login.js',
-    '/webui/os/js/shell.js',
-    '/webui/os/js/pwa.js',
-    '/webui/css/fontawesome/all.min.css',
-    '/webui/os/assets/icons/icon-192.png',
-    '/webui/os/assets/icons/icon-512.png',
+    '/css/shell.css',
+    '/js/citadelos-api.js',
+    '/js/session.js',
+    '/js/login.js',
+    '/js/shell.js',
+    '/js/pwa.js',
+    '/css/fontawesome/all.min.css',
+    '/assets/icons/icon-192.png',
+    '/assets/icons/icon-512.png',
     '/manifest.json',
 ];
 

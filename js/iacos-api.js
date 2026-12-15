@@ -5,5 +5,5 @@
  * deletion is permitted in this tree (AGENTS.md change-safety).
  */
 if (typeof citadelOSAPI === 'undefined') {
-    document.write('<script src="/webui/os/js/citadelos-api.js"><\/script>');
+    document.write('<script src="/js/citadelos-api.js"><\/script>');
 }

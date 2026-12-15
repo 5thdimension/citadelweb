@@ -8,8 +8,8 @@
     <link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png">
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png">
     <link rel="manifest" href="/manifest.json">
-    <link rel="stylesheet" href="/webui/css/fontawesome/all.min.css">
-    <link rel="stylesheet" href="/webui/css/shell.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/shell.css">
     <script>window.__citadelErrors = []; window.__CITADELOS_EDITION__ = 'webos';</script>
     <style>#settings-toggle, #settings-menu, #logout-btn, #install-btn, #settings-logout, #settings-install, #user-logout { display:none !important; }</style>
   <meta property="og:image" content="https://bolt.new/static/og_default.png">
@@ -66,9 +66,9 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card" id="modal-card"></div></div>
 
-    <script src="/webos/js/session.js"></script>
-    <script src="/webos/js/citadelos-api.js"></script>
-    <script src="/webos/js/shell.js"></script>
+    <script src="/js/session.js"></script>
+    <script src="/js/citadelos-api.js"></script>
+    <script src="/js/shell.js"></script>
     <script>
         (function () {
             var btn = document.getElementById('menu-btn');
@@ -78,6 +78,6 @@
             window.addEventListener('unhandledrejection', function (e) { (window.__citadelErrors = window.__citadelErrors || []).push(String((e.reason && e.reason.message) || e.reason || 'rejection')); });
         })();
     </script>
-<script src="/webos/js/pwa.js"></script>
+<script src="/js/pwa.js"></script>
 </body>
 </html>

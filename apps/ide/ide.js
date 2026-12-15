@@ -57,7 +57,7 @@ class IDE {
         // authorized) — the dependency-free textarea editor owns this app.
         // This path only runs if an AMD loader is somehow present.
         if (typeof require !== 'function') return;
-        const monacoBase = '/webui/libs/monaco/min/vs';
+        const monacoBase = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.50.0/min/vs';
         require.config({
             paths: {
                 'vs': monacoBase

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "comment": "CitadelOS optional application catalog. The shell reads this file; it never hardcodes an application. Each entry is a standalone document and guards its own gate session through /webui/js/session.js. The entry flagged canonical/primary (CKM API) is the UI of the CKM API itself.",
+  "comment": "CitadelOS optional application catalog. The shell reads this file; it never hardcodes an application. Each entry is a standalone document and guards its own gate session through /js/session.js. The entry flagged canonical/primary (CKM API) is the UI of the CKM API itself.",
   "apps": [
     {
       "id": "apibridge",
@@ -9,7 +9,7 @@
       "icon": "fa-network-wired",
       "color": "#00D4AA",
       "category": "API",
-      "url": "/webui/apps/apibridge/index.html",
+      "url": "/apps/apibridge/index.html",
       "standalone": true,
       "canonical": true,
       "primary": true,
@@ -24,7 +24,7 @@
       "icon": "fa-rocket",
       "color": "#D4AF37",
       "category": "Operations",
-      "url": "/webui/apps/cockpit/index.html",
+      "url": "/apps/cockpit/index.html",
       "standalone": true,
       "edition": "local"
     },
@@ -35,7 +35,7 @@
       "icon": "fa-atom",
       "color": "#D4AF37",
       "category": "Operations",
-      "url": "/webui/apps/trinity/index.html",
+      "url": "/apps/trinity/index.html",
       "standalone": true,
       "builtin": true,
       "native": true,
@@ -48,7 +48,7 @@
       "icon": "fa-chart-line",
       "color": "#00D4AA",
       "category": "Operations",
-      "url": "/webui/apps/metrics/index.html",
+      "url": "/apps/metrics/index.html",
       "standalone": true,
       "native": true,
       "edition": "local"
@@ -60,7 +60,7 @@
       "icon": "fa-comments",
       "color": "#00D4AA",
       "category": "Knowledge",
-      "url": "/webui/apps/chatbox/index.html",
+      "url": "/apps/chatbox/index.html",
       "standalone": true,
       "native": true,
       "edition": "local"
@@ -72,7 +72,7 @@
       "icon": "fa-user-astronaut",
       "color": "#00D4AA",
       "category": "Knowledge",
-      "url": "/webui/apps/hud/index.html",
+      "url": "/apps/hud/index.html",
       "standalone": true
     },
     {
@@ -82,7 +82,7 @@
       "icon": "fa-city",
       "color": "#8B5CF6",
       "category": "Knowledge",
-      "url": "/webui/apps/leoncity/index.html",
+      "url": "/apps/leoncity/index.html",
       "standalone": true
     },
     {
@@ -92,7 +92,7 @@
       "icon": "fa-gem",
       "color": "#8B5CF6",
       "category": "Knowledge",
-      "url": "/webui/apps/obsidian/index.html",
+      "url": "/apps/obsidian/index.html",
       "standalone": true
     },
     {
@@ -102,7 +102,7 @@
       "icon": "fa-database",
       "color": "#3B82F6",
       "category": "Development",
-      "url": "/webui/apps/dbexplorer/index.html",
+      "url": "/apps/dbexplorer/index.html",
       "standalone": true
     },
     {
@@ -112,7 +112,7 @@
       "icon": "fa-project-diagram",
       "color": "#E535AB",
       "category": "Development",
-      "url": "/webui/apps/graphql/index.html",
+      "url": "/apps/graphql/index.html",
       "standalone": true
     },
     {
@@ -122,7 +122,7 @@
       "icon": "fa-code",
       "color": "#00D4AA",
       "category": "Development",
-      "url": "/webui/apps/ide/index.html",
+      "url": "/apps/ide/index.html",
       "standalone": true
     }
   ]

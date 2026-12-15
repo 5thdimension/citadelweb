@@ -79,7 +79,7 @@ const Apps = {
         color: '#D4AF37',
         width: 1200,
         height: 800,
-        src: '/webui/os/apps/cockpit/index.html'
+        src: '/apps/cockpit/index.html'
     },
     chatbox: {
         name: 'Leon Chat',
@@ -87,7 +87,7 @@ const Apps = {
         color: '#00D4AA',
         width: 1100,
         height: 750,
-        src: '/webui/os/apps/chatbox/index.html'
+        src: '/apps/chatbox/index.html'
     },
     hud: {
         name: 'Personal HUD',
@@ -95,7 +95,7 @@ const Apps = {
         color: '#00D4AA',
         width: 900,
         height: 700,
-        src: '/webui/os/apps/hud/index.html'
+        src: '/apps/hud/index.html'
     },
     leoncity: {
         name: 'LeonCity',
@@ -103,7 +103,7 @@ const Apps = {
         color: '#8B5CF6',
         width: 1400,
         height: 900,
-        src: '/webui/os/apps/leoncity/index.html'
+        src: '/apps/leoncity/index.html'
     },
     // Trinity Core, Metrics and Citadel are Cockpit FEATURES (views), not
     // separate apps — launchApp('cockpit') carries them.
@@ -113,7 +113,7 @@ const Apps = {
         color: '#3B82F6',
         width: 1300,
         height: 800,
-        src: '/webui/os/apps/dbexplorer/index.html'
+        src: '/apps/dbexplorer/index.html'
     },
     graphql: {
         name: 'GraphQL Playground',
@@ -121,7 +121,7 @@ const Apps = {
         color: '#E535AB',
         width: 1100,
         height: 750,
-        src: '/webui/os/apps/graphql/index.html'
+        src: '/apps/graphql/index.html'
     },
     obsidian: {
         name: 'Obsidian Vault',
@@ -129,7 +129,7 @@ const Apps = {
         color: '#8B5CF6',
         width: 1200,
         height: 800,
-        src: '/webui/os/apps/obsidian/index.html'
+        src: '/apps/obsidian/index.html'
     },
     ide: {
         name: 'Web IDE',
@@ -137,7 +137,7 @@ const Apps = {
         color: '#00D4AA',
         width: 1400,
         height: 900,
-        src: '/webui/os/apps/ide/index.html'
+        src: '/apps/ide/index.html'
     },
     apibridge: {
         name: 'API Bridge',
@@ -145,7 +145,7 @@ const Apps = {
         color: '#00D4AA',
         width: 1280,
         height: 820,
-        src: '/webui/os/apps/apibridge/index.html'
+        src: '/apps/apibridge/index.html'
     }
 };
 

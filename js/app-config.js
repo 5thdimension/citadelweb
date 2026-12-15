@@ -1,6 +1,6 @@
 /* CitadelOS — per-app setup/config.
  * Every app is a standalone document, but its settings live in one place:
- *   /webui/os/apps/<id>/config.json   (defaults, shipped with the app)
+ *   /apps/<id>/config.json   (defaults, shipped with the app)
  *   localStorage citadelos_app_config_<id> (operator overrides)
  * Include this script in an app and a Setup button is injected automatically;
  * the shell's Apps page uses AppConfig.openSetup(id) for the same modal.
@@ -38,7 +38,7 @@
     }
 
     function defaults(id) {
-        return fetch('/webui/os/apps/' + encodeURIComponent(id) + '/config.json', { cache: 'no-store' })
+        return fetch('/apps/' + encodeURIComponent(id) + '/config.json', { cache: 'no-store' })
             .then(function (res) {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
                 return res.json();
@@ -164,7 +164,7 @@
     }
 
     function injectButton() {
-        if (window.location.pathname.indexOf('/webui/os/apps/') !== 0) return;
+        if (window.location.pathname.indexOf('/apps/') !== 0) return;
         if (document.getElementById('appcfg-launch')) return;
         var button = document.createElement('button');
         button.id = 'appcfg-launch';
