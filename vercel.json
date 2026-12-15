@@ -3,5 +3,11 @@
   "framework": null,
   "installCommand": null,
   "buildCommand": null,
-  "outputDirectory": "."
+  "outputDirectory": ".",
+  "rewrites": [
+    { "source": "/api/webos/:path*", "destination": "/api/webos_restfull_api/:path*" }
+  ],
+  "functions": {
+    "api/webos_restfull_api.py": { "maxDuration": 60 }
+  }
 }

@@ -37,6 +37,12 @@ class handler(BaseHTTPRequestHandler):
             return self._send(503, {"error": "IAC_WEBOS_TOKEN absent"})
         parsed = urlparse(self.path)
         path = parsed.path
+        # Vercel invokes this file as /api/webos_restfull_api/* (see vercel.json
+        # rewrites); fold that alias back into the canonical /api/webos namespace.
+        if path == "/api/webos_restfull_api":
+            path = "/api/webos"
+        elif path.startswith("/api/webos_restfull_api/"):
+            path = "/api/webos" + path[len("/api/webos_restfull_api"):]
         if path != "/api/webos" and not path.startswith("/api/webos/"):
             return self._send(404, {"error": "bridge route only accepts /api/webos"})
         # Preserve the WebOS namespace so the LOCAL entrypoint can apply its
