@@ -45,9 +45,13 @@ class handler(BaseHTTPRequestHandler):
             path = "/api/webos" + path[len("/api/webos_restfull_api"):]
         if path != "/api/webos" and not path.startswith("/api/webos/"):
             return self._send(404, {"error": "bridge route only accepts /api/webos"})
-        # Preserve the WebOS namespace so the LOCAL entrypoint can apply its
-        # gate routing and authorization before reaching backend services.
-        target = LOCAL_URL + path
+        # The LOCAL :9000 entrypoint forwards /api/* verbatim to the :8000
+        # gate, whose routes are /api/auth/* (no /api/webos namespace there).
+        # Strip the cloud namespace here so /api/webos/auth/login reaches the
+        # gate as /api/auth/login. The user Bearer token (login/Telegram)
+        # travels in Authorization and is preserved end to end.
+        upstream = "/api/" if path == "/api/webos" else "/api" + path[len("/api/webos"):]
+        target = LOCAL_URL + upstream
         if parsed.query:
             target += "?" + parsed.query
         length = int(self.headers.get("Content-Length", "0") or "0")

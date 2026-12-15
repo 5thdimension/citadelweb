@@ -311,7 +311,7 @@ _Ask Leon anything: \`/leon <topic>\` — the vessel runs DualMind + RLM._`;
             if (window.parent && window.parent !== window && typeof window.parent.showAuthGate === 'function') {
                 window.parent.showAuthGate();
             } else {
-                window.location.replace('/#/login');
+                window.location.replace('/');
             }
             throw new Error('401 — the gate closed this session; sign in again');
         }
