@@ -187,6 +187,45 @@
             }
         },
 
+        // Telegram Login Widget (browser, outside the Mini App): Telegram
+        // calls onTelegramAuth(user); the LOCAL gate endpoint
+        // GET /api/auth/telegram re-computes the HMAC with the bot token
+        // (client secret — server-side only, never in this repo) and mints
+        // the same session/RBAC/grant as the Mini App door.
+        widgetAuth: async function (user) {
+            if (!user || !user.id || !user.hash) {
+                this.showTelegram('Telegram widget returned no signed user.');
+                return false;
+            }
+            if (!el('login-error')) this.showTelegram();
+            this.showError('');
+            this.setBusy(true);
+            try {
+                var qs = Object.keys(user).map(function (k) {
+                    return encodeURIComponent(k) + '=' + encodeURIComponent(user[k]);
+                }).join('&');
+                var response = await fetch('/api/webos/auth/telegram?' + qs);
+                var data = await response.json();
+                if (!response.ok || !data.token) {
+                    throw new Error(data.error || 'Telegram widget sign-in failed.');
+                }
+                var api = window.citadelOSAPI;
+                if (api) {
+                    api.auth = { token: data.token, username: data.username, role: data.role, citadel_grant: data.citadel_grant };
+                    api.setAuthHeader();
+                    try { localStorage.setItem('citadelos_auth', JSON.stringify(api.auth)); } catch (e) { /* ignore */ }
+                }
+                this.hide();
+                if (window.CitadelShell && window.CitadelShell.enter) window.CitadelShell.enter(data);
+                return true;
+            } catch (error) {
+                this.showError(this._errorMessage(error));
+                return false;
+            } finally {
+                this.setBusy(false);
+            }
+        },
+
         submit: async function () {
             var usernameEl = el('login-username');
             var passwordEl = el('login-password');
@@ -227,6 +266,8 @@
     };
 
     window.CitadelLogin = Login;
+    // Entry point named by data-onauth on the Login Widget script tag.
+    window.onTelegramAuth = function (user) { Login.widgetAuth(user); };
 
     if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
         try { window.Telegram.WebApp.ready(); } catch (e) { /* ignore */ }
