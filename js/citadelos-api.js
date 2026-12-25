@@ -678,22 +678,6 @@ class CitadelOSAPI {
         return { ok: false, error: 'Filesystem writes are read-only under iAc v6.1' };
     }
     
-    // ==================== CHATBOX ====================
-
-    async sendMessage(message, sessionId = null) {
-        return this.post('/nlp/chat', { message, sessionId });
-    }
-    
-    async getConversations() {
-        // v6.1 has no conversation-history endpoint; return the stored documents list
-        return this.get('/documents/list');
-    }
-    
-    async getChatHistory(sessionId) {
-        // v6.1 has no per-session chat history endpoint; return stored documents
-        return this.get('/documents/list');
-    }
-    
     // ==================== OBSIDIAN VAULT ====================
     
     async listVaultNotes() {

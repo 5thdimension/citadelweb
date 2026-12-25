@@ -56,7 +56,7 @@ Keep classic-script globals in the shared lexical scope compatible. Do not redec
 
 Root-relative paths should remain `/css/...`, `/js/...`, `/apps/...`, `/assets/...`, and `/api/webos/...`. App-local resources should remain relative to the app HTML.
 
-For a standalone app, update `apps/catalog.json` as well as add `apps/<id>/index.html`, `<id>.js`, `<id>.css`, and `config.json` when appropriate. Check the actual consumer before relying on per-app `config.json`; only `chatbox.js` currently fetches its own config, and the generic app-config loader is not loaded by any page.
+For a standalone app, update `apps/catalog.json` as well as add `apps/<id>/index.html`, `<id>.js`, `<id>.css`, and `config.json` when appropriate. Check the actual consumer before relying on per-app `config.json`; the generic app-config loader is not loaded by any page. (The standalone Chatbox app was removed from this edition; its archived copy lives in the parent iAc tree under `L-OMEGA/archive/web_ui_chatbox_removal_20261219/chatbox/`.)
 
 Use `window.citadelOSAPI` for shared API calls. API methods default to authenticated requests and use the same-origin `/api/webos` prefix. Use raw/request behavior deliberately where an app needs to display 404/409/500 responses instead of throwing.
 

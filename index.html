@@ -17,10 +17,10 @@
     <script>
         window.__citadelErrors = [];
         window.__CITADELOS_EDITION__ = 'webos';
-        // Post-login door: the Gate (this page) is the only shell. A granted
-        // session enters the Chatbox app directly — no dashboard/apps shell.
+        // Post-login door: the Gate (this page) is the only shell.
+        // The standalone Chatbox app has been removed (archived); no redirect.
         window.CitadelShell = {
-            enter: function () { window.location.replace('/apps/chatbox/index.html'); }
+            enter: function () {}
         };
         // Chatbox (standalone) calls this on a 401 when framed; harmless otherwise.
         // Cloud Gate = Telegram only. The .env password form (jesse) is the
@@ -47,10 +47,10 @@
             api.onAuthLost = function () { window.CitadelLogin.showTelegram('Session expired — sign in again with Telegram.'); };
 
             // Telegram Mini App auto-sign-in runs inside login.js (initData);
-            // when it succeeds, CitadelShell.enter redirects to the Chatbox.
+            // when it succeeds, CitadelShell.enter is a no-op (Chatbox removed).
             if (api.isAuthenticated()) {
                 api.validateSession().then(function (ok) {
-                    if (ok) window.location.replace('/apps/chatbox/index.html');
+                    if (ok) { /* Chatbox removed; stay on the shell. */ }
                     else window.CitadelLogin.showTelegram('Session expired — sign in again with Telegram.');
                 });
             } else if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {

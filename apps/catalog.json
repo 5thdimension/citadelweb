@@ -54,18 +54,6 @@
       "edition": "local"
     },
     {
-      "id": "chatbox",
-      "name": "Leon Chat",
-      "description": "The screened conversational surface \u2014 ReflexWall, router and the model.",
-      "icon": "fa-comments",
-      "color": "#00D4AA",
-      "category": "Knowledge",
-      "url": "/apps/chatbox/index.html",
-      "standalone": true,
-      "native": true,
-      "edition": "local"
-    },
-    {
       "id": "hud",
       "name": "Personal HUD",
       "description": "Operator assistant and personal context around the gate session.",

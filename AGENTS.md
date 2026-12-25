@@ -106,8 +106,9 @@ Only Vite (^5.4) exists. No tests, lint, typecheck, or CI — do not invent them
   client session; network/proxy errors must not wipe it.
 - Stale `http://127.0.0.1:8000` values in some `apps/*/config.json` and
   `js/os.js` are inert leftovers from the LOCAL tree. Most per-app
-  `config.json` files are likewise inert — only `chatbox.js` fetches its own;
-  `js/app-config.js` (the generic loader) is not loaded by any page here.
+  `config.json` files are likewise inert — the generic app-config loader is
+  not loaded by any page here. (The standalone Chatbox app was removed from
+  this edition; its archived copy lives in the parent iAc tree.)
 
 ## PWA
 
@@ -127,8 +128,7 @@ Only Vite (^5.4) exists. No tests, lint, typecheck, or CI — do not invent them
   `EDITION`, `appUrl`, `renderNativeApp/Dashboard/Apps/User` — root shell
   boot is incomplete in this snapshot. Don't build on it without checking
   the parent LOCAL tree it came from.
-- Some apps bounce auth failures to `/#/login` (`apps/trinity/trinity.js:276`,
-  `apps/chatbox/chatbox.js:314`) — the LOCAL Desktop hash route. The cloud
+- Some apps bounce auth failures to `/#/login` (`apps/trinity/trinity.js:276`) — the LOCAL Desktop hash route. The cloud
   root shell has no such route; don't assume `/#/login` works here.
 - `apps/apibridge/apibridge.js:129` has an unescaped `/` inside a regex
   literal (`/^\/api/webos/`) — the file fails `node --check` and the app
