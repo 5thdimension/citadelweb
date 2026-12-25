@@ -1,0 +1,8 @@
+{
+  "model": "trinity-ckm",
+  "use_llm": false,
+  "deep": false,
+  "llm_profile": "auto",
+  "temperature": 0.2,
+  "max_tokens": 1024
+}

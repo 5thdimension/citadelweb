@@ -101,8 +101,7 @@
     async function gate(method, path, body) {
         var headers = { 'Content-Type': 'application/json' };
         if (API && API.authHeader && API.authHeader.Authorization) headers.Authorization = API.authHeader.Authorization;
-        var bridgePath = path.startsWith('/api/webos/') ? path : '/api/webos' + (path.startsWith('/') ? path : '/' + path);
-        var r = await fetch(location.origin + bridgePath, { method: method, headers: headers, body: (body && method !== 'GET') ? JSON.stringify(body) : undefined });
+        var r = await fetch(location.origin + '/api' + path, { method: method, headers: headers, body: (body && method !== 'GET') ? JSON.stringify(body) : undefined });
         var data = null; try { data = await r.json(); } catch (e) { data = { raw: 'non-json' }; }
         return { status: r.status, data: data };
     }

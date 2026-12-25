@@ -29,29 +29,16 @@ class handler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self._proxy()
 
-    def do_HEAD(self):
-        self._proxy(head=True)
-
-    def _proxy(self, head=False):
+    def _proxy(self):
         if not WEBOS_TOKEN:
             return self._send(503, {"error": "IAC_WEBOS_TOKEN absent"})
         parsed = urlparse(self.path)
         path = parsed.path
-        # Vercel invokes this file as /api/webos_restfull_api/* (see vercel.json
-        # rewrites); fold that alias back into the canonical /api/webos namespace.
-        if path == "/api/webos_restfull_api":
-            path = "/api/webos"
-        elif path.startswith("/api/webos_restfull_api/"):
-            path = "/api/webos" + path[len("/api/webos_restfull_api"):]
-        if path != "/api/webos" and not path.startswith("/api/webos/"):
-            return self._send(404, {"error": "bridge route only accepts /api/webos"})
-        # The LOCAL :9000 entrypoint forwards /api/* verbatim to the :8000
-        # gate, whose routes are /api/auth/* (no /api/webos namespace there).
-        # Strip the cloud namespace here so /api/webos/auth/login reaches the
-        # gate as /api/auth/login. The user Bearer token (login/Telegram)
-        # travels in Authorization and is preserved end to end.
-        upstream = "/api/" if path == "/api/webos" else "/api" + path[len("/api/webos"):]
-        target = LOCAL_URL + upstream
+        if path.startswith("/api/webos/"):
+            path = path[len("/api/webos"):]
+        elif path == "/api/webos":
+            path = "/api/"
+        target = LOCAL_URL + path
         if parsed.query:
             target += "?" + parsed.query
         length = int(self.headers.get("Content-Length", "0") or "0")
@@ -66,9 +53,9 @@ class handler(BaseHTTPRequestHandler):
         try:
             with urllib.request.urlopen(request, timeout=20) as response:
                 payload = response.read()
-                self._send(response.status, b"" if head else payload, response.headers)
+                self._send(response.status, payload, response.headers)
         except urllib.error.HTTPError as exc:
-            self._send(exc.code, b"" if head else exc.read(), exc.headers)
+            self._send(exc.code, exc.read(), exc.headers)
         except Exception as exc:
             self._send(502, {"error": "local unreachable", "detail": str(exc)})
 

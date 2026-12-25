@@ -7,58 +7,41 @@
  *
  *   - /api/webos/*  → NEVER cached. Network only. The gate answers, or the OS
  *               shows the gate closed. A cached session would be a lie.
- *   - navigations → network-first, falling back to the exact cached page,
- *               then the cached shell, then /offline.html, so the desktop
- *               opens offline and shows the gate re-armed.
+ *   - navigations → network-first, falling back to the cached shell, so the
+ *               desktop opens offline and shows the gate re-armed.
  *   - static assets (css/js/icons/fonts) → stale-while-revalidate: instant
  *               from cache, refreshed in the background.
  *
  * Scope is the whole origin ('/') — the shell serves the worker at /sw.js
- * with `Service-Worker-Allowed: /`, so the fontawesome tree under /css
+ * with `Service-Worker-Allowed: /`, so the fontawesome tree under /webui/css
  * is covered too.
  */
 
-const VERSION = 'citadelos-cloud-v2';
+const VERSION = 'citadelos-cloud-v1';
 const SHELL_CACHE = `citadelos-shell-${VERSION}`;
 const RUNTIME_CACHE = `citadelos-runtime-${VERSION}`;
-const SHELL_ENTRY = '/index.html';
-const OFFLINE_ENTRY = '/offline.html';
-const CATALOG_PATH = '/apps/catalog.json';
+const SHELL_ENTRY = '/webui/os/index.html';
+const CATALOG_PATH = '/webui/os/apps/catalog.json';
 
 const PRECACHE = [
     SHELL_ENTRY,
     '/',
-    OFFLINE_ENTRY,
-    '/css/shell.css',
-    '/css/os.css',
-    '/css/fontawesome/all.min.css',
-    '/css/fontawesome/webfonts/fa-solid-900.woff2',
-    '/css/fontawesome/webfonts/fa-regular-400.woff2',
-    '/css/fontawesome/webfonts/fa-brands-400.woff2',
-    '/css/fontawesome/webfonts/fa-v4compatibility.woff2',
-    '/js/session.js',
-    '/js/citadelos-api.js',
-    '/js/shell.js',
-    '/js/pwa.js',
-    '/assets/icons/favicon-64.png',
-    '/assets/icons/apple-touch-icon-180.png',
-    '/assets/icons/icon-192.png',
-    '/assets/icons/icon-512.png',
-    '/assets/icons/icon-maskable-512.png',
+    '/webui/os/css/shell.css',
+    '/webui/os/js/citadelos-api.js',
+    '/webui/os/js/session.js',
+    '/webui/os/js/login.js',
+    '/webui/os/js/shell.js',
+    '/webui/os/js/pwa.js',
+    '/webui/css/fontawesome/all.min.css',
+    '/webui/os/assets/icons/icon-192.png',
+    '/webui/os/assets/icons/icon-512.png',
     '/manifest.json',
 ];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(SHELL_CACHE)
-            // Tolerate a single missing asset: addAll() would reject the
-            // whole batch and leave no precache at all.
-            .then((cache) => Promise.allSettled(PRECACHE.map((url) => cache.add(url))))
-            .then((results) => {
-                results.forEach((r, i) => {
-                    if (r.status === 'rejected') console.warn('[CitadelOS-PWA] precache failed:', PRECACHE[i], r.reason);
-                });
-            })
+            .then((cache) => cache.addAll(PRECACHE))
             .catch(() => undefined)
             .then(() => self.skipWaiting())
     );
@@ -101,9 +84,6 @@ self.addEventListener('fetch', (event) => {
     // Another origin — never ours to cache.
     if (url.origin !== self.location.origin) return;
 
-    // The worker script itself is always revalidated by the browser.
-    if (url.pathname === '/sw.js') return;
-
     // The gate is live. Never cache it, never serve it stale.
     if (isGatePath(url.pathname)) return;
 
@@ -136,10 +116,9 @@ self.addEventListener('fetch', (event) => {
                         .catch(() => undefined);
                     return res;
                 })
-                .catch(() => caches.match(req)
-                    .then((exact) => exact || caches.match(SHELL_ENTRY))
-                    .then((cached) => cached || caches.match(OFFLINE_ENTRY))
-                    .then((entry) => entry || Response.error()))
+                .catch(() => caches.match(SHELL_ENTRY)
+                    .then((cached) => cached || caches.match('/')
+                        .then((entry) => entry || Response.error())))
         );
         return;
     }
@@ -157,7 +136,7 @@ self.addEventListener('fetch', (event) => {
                     }
                     return res;
                 })
-                .catch(() => cached || Response.error());
+                .catch(() => cached);
             return cached || network;
         })
     );

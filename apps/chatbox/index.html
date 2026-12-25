@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CitadelOS Chatbox</title>
+    <link rel="stylesheet" href="/webui/css/fontawesome/all.min.css">
+    <link rel="stylesheet" href="/webui/css/os.css">
+    <link rel="stylesheet" href="chatbox.css">
+</head>
+<body class="chatbox-app">
+    <div class="chatbox-container">
+        <!-- Sidebar - Conversations -->
+        <aside class="chat-sidebar">
+            <div class="chat-header">
+                <div class="header-brand">
+                    <i class="fas fa-comments"></i>
+                    <span>iAc V6.0 · Control Interface</span>
+                </div>
+                <button class="btn-icon" onclick="chatbox.newConversation()" title="New Chat">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+            
+            <div class="chat-command-palette" id="command-palette">
+                <div class="palette-head" onclick="chatbox.togglePalette()">
+                    <i class="fas fa-terminal"></i> Bot Commands <span class="palette-caret">▾</span>
+                </div>
+                <div class="palette-body hidden" id="palette-body">
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/help')">System · /help</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/health')">System · /health</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/status')">System · /status</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/hardware')">System · /hardware</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/cortex')">System · /cortex</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/chat ')" title="Full pipeline [1a→1e]">Cognition · /chat</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/sacred ')">Cognition · /sacred</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/route ')">Cognition · /route</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/metrics')">Cognition · /metrics</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/reflex')">Cognition · /reflex</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/dsk')">Kernel · /dsk</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/dsk_stats')">Kernel · /dsk_stats</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/dsk_events')">Kernel · /dsk_events</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/bifrost')">Kernel · /bifrost</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/search ')">Memory · /search</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/list ')">Memory · /list</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/count')">Memory · /count</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/stats')">Memory · /stats</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/tables')">Memory · /tables</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/compliance')">Security · /compliance</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/ckm_status')">Security · /ckm_status</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/whoami')">Mgmt · /whoami</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/env')">Mgmt · /env</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/wave')">Adv · /wave</button>
+                    <button class="palette-cat" onclick="chatbox.insertCommand('/rust')">Adv · /rust</button>
+                </div>
+            </div>
+            
+            <div class="conversations-list" id="conversations-list">
+                <div class="conversation-item active" data-session="default">
+                    <div class="conversation-avatar">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="conversation-info">
+                        <span class="conversation-title">New Conversation</span>
+                        <span class="conversation-preview">Start chatting...</span>
+                    </div>
+                    <span class="conversation-time">Now</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <button class="footer-btn" onclick="chatbox.clearHistory()">
+                    <i class="fas fa-trash"></i>
+                    Clear History
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Chat Area -->
+        <main class="chat-main">
+            <!-- Chat Header -->
+            <div class="chat-main-header">
+                <div class="chat-info">
+                    <div class="chat-avatar">
+                        <i class="fas fa-atom"></i>
+                    </div>
+                    <div class="chat-title">
+                        <h3>iAc TRINITY CKM — Telegram Bot Console</h3>
+                        <span class="status">
+                            <span class="status-dot"></span>
+                            Reflecting iac_telegram_bot
+                        </span>
+                    </div>
+                </div>
+                <div class="chat-actions">
+                    <button class="btn-icon" onclick="chatbox.showIntentPanel()" title="Intent Analysis">
+                        <i class="fas fa-brain"></i>
+                    </button>
+                    <button class="btn-icon" onclick="chatbox.toggleHSLInfo()" title="HSL Filter Info">
+                        <i class="fas fa-shield-alt"></i>
+                    </button>
+                    <button class="btn-icon" onclick="chatbox.exportChat()" title="Export Chat">
+                        <i class="fas fa-download"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Messages Area -->
+            <div class="messages-container" id="messages-container">
+                <div class="welcome-message">
+                    <div class="welcome-icon">
+                        <i class="fas fa-atom"></i>
+                    </div>
+                    <h2>Welcome to CitadelOS Chat</h2>
+                    <p>I'm Leon, your AI assistant powered by the Trinity architecture.</p>
+                    <div class="suggested-prompts">
+                        <button class="prompt-btn" onclick="chatbox.sendPrompt('What is the Trinity system?')">
+                            What is the Trinity system?
+                        </button>
+                        <button class="prompt-btn" onclick="chatbox.sendPrompt('How do I manage databases?')">
+                            How do I manage databases?
+                        </button>
+                        <button class="prompt-btn" onclick="chatbox.sendPrompt('Show system status')">
+                            Show system status
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Input Area -->
+            <div class="chat-input-area">
+                <div class="input-container">
+                    <button class="input-btn" onclick="chatbox.attachFile()">
+                        <i class="fas fa-paperclip"></i>
+                    </button>
+                    <textarea 
+                        id="message-input" 
+                        placeholder="Type your message... (Ctrl+Enter to send)"
+                        rows="1"
+                    ></textarea>
+                    <button class="input-btn send" onclick="chatbox.sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="input-hints">
+                    <span><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to send</span>
+                    <span class="hsl-indicator" id="hsl-indicator">
+                        <i class="fas fa-shield-alt"></i>
+                        HSL Protected
+                    </span>
+                </div>
+            </div>
+        </main>
+        
+        <!-- Right Panel - Intent Analysis -->
+        <aside class="chat-panel" id="intent-panel">
+            <div class="panel-header">
+                <h3><i class="fas fa-brain"></i> Intent Analysis</h3>
+                <button class="btn-icon" onclick="chatbox.hideIntentPanel()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="panel-content">
+                <div class="intent-card" id="current-intent">
+                    <div class="intent-empty">
+                        <i class="fas fa-search"></i>
+                        <p>Send a message to see intent analysis</p>
+                    </div>
+                </div>
+                
+                <div class="intent-history" id="intent-history">
+                    <h4>Recent Intents</h4>
+                    <div class="intent-list"></div>
+                </div>
+            </div>
+        </aside>
+    </div>
+    
+    <!-- HSL Info Modal -->
+    <div class="modal" id="hsl-modal">
+        <div class="modal-overlay" onclick="chatbox.hideHSLInfo()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-shield-alt"></i> HSL Filter</h3>
+                <button class="btn-icon" onclick="chatbox.hideHSLInfo()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>The HSL (Humanity, Spirituality, Law) filter ensures all interactions align with:</p>
+                <ul>
+                    <li><strong>Humanity:</strong> Respecting human dignity and promoting wellbeing</li>
+                    <li><strong>Spirituality:</strong> Seeking meaning and encouraging wisdom</li>
+                    <li><strong>Law:</strong> Maintaining consistency and ensuring fairness</li>
+                </ul>
+                <div class="hsl-score">
+                    <span>Current Score:</span>
+                    <div class="score-bar">
+                        <div class="score-fill" style="width: 100%"></div>
+                    </div>
+                    <span class="score-value">100%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="/webui/libs/marked/marked.min.js"></script>
+    <script src="/webui/js/session.js"></script>
+    <script src="/webui/js/citadelos-api.js"></script>
+    <script src="chatbox.js"></script>
+</body>
+</html>
