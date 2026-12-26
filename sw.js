@@ -42,7 +42,7 @@ self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(SHELL_CACHE)
             .then((cache) => cache.addAll(PRECACHE))
-            .catch(() => undefined)
+            .catch(() => {})
             .then(() => self.skipWaiting())
     );
 });
@@ -97,7 +97,7 @@ self.addEventListener('fetch', (event) => {
                         const copy = res.clone();
                         caches.open(RUNTIME_CACHE)
                             .then((c) => c.put(req, copy))
-                            .catch(() => undefined);
+                            .catch(() => {});
                     }
                     return res;
                 })
@@ -111,9 +111,9 @@ self.addEventListener('fetch', (event) => {
             fetch(req)
                 .then((res) => {
                     const copy = res.clone();
-                    caches.open(RUNTIME_CACHE)
-                        .then((c) => c.put(req, copy))
-                        .catch(() => undefined);
+                        caches.open(RUNTIME_CACHE)
+                            .then((c) => c.put(req, copy))
+                            .catch(() => {});
                     return res;
                 })
                 .catch(() => caches.match(SHELL_ENTRY)
@@ -132,7 +132,7 @@ self.addEventListener('fetch', (event) => {
                         const copy = res.clone();
                         caches.open(RUNTIME_CACHE)
                             .then((c) => c.put(req, copy))
-                            .catch(() => undefined);
+                            .catch(() => {});
                     }
                     return res;
                 })
