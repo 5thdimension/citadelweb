@@ -1,0 +1,54 @@
+{
+  "id": "/",
+  "name": "CitadelOS — Sovereign Intelligence Operating System",
+  "short_name": "CitadelOS",
+  "description": "CitadelOS Web Edition — the gate of the iAc forteresse. The Rust Citadel grants the session, then Dashboard, Apps and Settings open.",
+  "start_url": "/cloud/",
+  "scope": "/cloud/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#05060a",
+  "theme_color": "#05060a",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/webui/os/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/webui/os/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/webui/os/assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dashboard",
+      "short_name": "Dashboard",
+      "url": "/#/dashboard",
+      "icons": [{ "src": "/webui/os/assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Apps",
+      "short_name": "Apps",
+      "url": "/#/apps",
+      "icons": [{ "src": "/webui/os/assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Settings",
+      "short_name": "Settings",
+      "url": "/#/settings",
+      "icons": [{ "src": "/webui/os/assets/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
