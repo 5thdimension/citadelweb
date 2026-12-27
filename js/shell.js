@@ -13,10 +13,8 @@
 (function () {
     'use strict';
 
-    var ROUTES = ['desktop', 'home', 'user', 'hud', 'apps', 'settings'];
-    var appCatalog = [];
+    var ROUTES = ['home', 'settings', 'login'];
     var EDITION = window.__CITADELOS_EDITION__ || (location.pathname.indexOf('/cloud') === 0 ? 'cloud' : 'local');
-    var CATALOG_URL = EDITION === 'cloud' ? '/cloud/apps/catalog.json' : '/webui/apps/catalog.json';
     function appUrl(u) { return EDITION === 'cloud' ? String(u || '').replace('/webui', '/cloud') : u; }
     var installPrompt = null;
     var currentRoute = null;
@@ -176,7 +174,7 @@
         wireSettingsMenu();
         scrollSettings();
         if (!keepRoute) {
-            window.location.hash = '#/desktop';
+            window.location.hash = '#/home';
         }
         route();
         startPolling();
@@ -231,6 +229,12 @@
 
     // ── App modal ─────────────────────────────────────────────────────────
     function openApp(url, id) {
+        // Standalone/external surfaces (e.g. LEON_CHAT on :8080) open in a new
+        // tab instead of the iframe modal — avoids cross-origin session issues.
+        if (url && /^https?:\/\//i.test(url)) {
+            try { window.open(url, '_blank', 'noopener'); } catch (e) { /* ignore */ }
+            return;
+        }
         var modal = el('modal');
         var card = el('modal-card');
         if (!modal || !card || !url) return;
@@ -243,6 +247,10 @@
         var close = el('app-modal-close');
         if (close) close.addEventListener('click', closeApp);
         if (history.replaceState) history.replaceState(null, '', '#/app/' + encodeURIComponent(id || ''));
+    }
+
+    function openLeonChat() {
+        openApp('http://127.0.0.1:8080/', 'LEON_CHAT');
     }
 
     function closeApp() {
@@ -306,13 +314,10 @@
     // ── Router ────────────────────────────────────────────────────────────
     function normalizeRoute() {
         var raw = (window.location.hash || '').replace(/^#\/?/, '').toLowerCase();
-        if (!raw || raw === 'login') return raw === 'login' ? 'login' : 'home';
-        if (raw === 'dashboard') return 'home';
+        if (!raw) return 'home';
+        if (raw === 'login') return 'login';
         if (ROUTES.indexOf(raw) !== -1) return raw;
-        if (raw.indexOf('app/') === 0) return raw;
-        // Legacy desktop deep links (#cockpit, #hud, …) — applications are
-        // optional now and live on the Apps page.
-        return 'desktop';
+        return 'home';
     }
 
     function route() {
@@ -325,19 +330,11 @@
             return;
         }
         if (target === 'login') {
-            if (window.location.hash !== '#/desktop') window.location.hash = '#/desktop';
+            if (window.location.hash !== '#/home') window.location.hash = '#/home';
             return;
         }
-        if (target.indexOf('app/') === 0) {
-            var appId = target.slice(4);
-            var app = appCatalog.find(function (a) { return a.id === appId; });
-            if (app) openApp(appUrl(app.url), app.id);
-            return;
-        }
-        if (target === 'desktop' && EDITION !== 'cloud' && currentUser.role !== 'ROOT_IAC') {
-            target = 'hud';
-            if (history.replaceState) history.replaceState(null, '', '#/hud');
-        }
+        // No desktop/hud/user/apps surfaces: everything routes to home or settings.
+
         currentRoute = target;
         Array.prototype.forEach.call(document.querySelectorAll('.nav-btn'), function (btn) {
             var on = btn.dataset.route === target;
@@ -348,19 +345,10 @@
         Array.prototype.forEach.call(document.querySelectorAll('[data-task]'), function (b) {
             b.classList.toggle('active', b.getAttribute('data-task') === target);
         });
-        if (title) title.textContent = target === 'desktop'
-            ? (EDITION === 'cloud' ? 'HUD' : 'Cockpit')
-            : target.charAt(0).toUpperCase() + target.slice(1);
-        if (target === 'desktop') {
-            if (EDITION === 'cloud') renderNativeApp(appUrl('/webui/apps/hud/index.html'), 'Personal HUD');
-            else renderNativeApp(appUrl('/webui/apps/cockpit/index.html'), 'Cockpit');
-        }
-        else if (target === 'home') renderDashboard();
-        else if (target === 'apps') renderApps();
-        else if (target === 'user') renderUser();
-        else if (target === 'hud') renderNativeApp(appUrl('/webui/apps/hud/index.html'), 'HUD');
-        else if (EDITION === 'cloud') renderNativeApp(appUrl('/webui/apps/hud/index.html'), 'HUD');
-        else renderSettings();
+        if (title) title.textContent = target === 'home' ? 'Home' : (target.charAt(0).toUpperCase() + target.slice(1));
+        if (target === 'home') renderDashboard();
+        else if (target === 'settings') renderSettings();
+        else renderDashboard();
         window.scrollTo(0, 0);
     }
 
@@ -405,11 +393,24 @@
             '  </div>',
             '  <article class="card"><h3>Storage — /L-OMEGA</h3><dl class="facts" id="facts-storage"></dl></article>',
             '  <article class="card"><h3>Hardware</h3><dl class="facts" id="facts-hw"></dl></article>',
+            '  <article class="card"><h3>System surfaces</h3>',
+            '    <div class="actions" style="margin-top:6px">',
+            '      <button class="btn" type="button" id="sys-gate"><i class="fas fa-shield-halved"></i> Citadel_Gate</button>',
+            '      <button class="btn" type="button" id="sys-leon"><i class="fas fa-comments"></i> LEON_CHAT</button>',
+            '    </div></article>',
             '</section>'
         ].join('\n');
         renderSessionFacts();
         var refresh = el('dash-refresh');
         if (refresh) refresh.addEventListener('click', refreshAll);
+        var gateBtn = el('sys-gate');
+        if (gateBtn) gateBtn.addEventListener('click', function () {
+            window.open(EDITION === 'cloud' ? '/cloud' : '/gate', '_blank');
+        });
+        var leonBtn = el('sys-leon');
+        if (leonBtn) leonBtn.addEventListener('click', function () {
+            openApp('http://127.0.0.1:8080/', 'LEON_CHAT');
+        });
         refreshAll();
     }
 
@@ -459,7 +460,7 @@
     }
 
     async function refreshFast() {
-        if (!currentUser || currentRoute !== 'desktop' && currentRoute !== 'home' || fastBusy) return;
+        if (!currentUser || currentRoute !== 'home' || fastBusy) return;
         fastBusy = true;
         try {
             var results = await Promise.allSettled([
@@ -468,7 +469,7 @@
                 gateGet('/api/webos/sacred/equation'),
                 gateGet('/api/webos/v6/wave-function')
             ]);
-            if (!currentUser || currentRoute !== 'desktop' && currentRoute !== 'home') return;
+            if (!currentUser || currentRoute !== 'home') return;
 
             var sys = results[0].status === 'fulfilled' ? results[0].value : null;
             var sacred = results[1].status === 'fulfilled' ? results[1].value : null;
@@ -537,7 +538,7 @@
     }
 
     async function refreshSlow() {
-        if (!currentUser || currentRoute !== 'desktop' && currentRoute !== 'home' || slowBusy) return;
+        if (!currentUser || currentRoute !== 'home' || slowBusy) return;
         slowBusy = true;
         try {
             function opt(call) {
@@ -563,7 +564,7 @@
                 opt(function () { return gateGet('/api/webos/cache/keys?pattern=*'); }),
                 opt(function () { return gateGet('/api/webos/system/physics'); })
             ]);
-            if (!currentUser || currentRoute !== 'desktop' && currentRoute !== 'home') return;
+            if (!currentUser || currentRoute !== 'home') return;
 
             var services = (results[0].status === 'fulfilled' && results[0].value.services) || [];
             var cortex = results[1].status === 'fulfilled' ? results[1].value : null;
@@ -774,95 +775,9 @@
         if (node) node.textContent = text;
     }
 
-    // ── Apps ──────────────────────────────────────────────────────────────
-    async function renderApps() {
-        var view = el('view');
-        if (!view) return;
-        view.innerHTML = [
-            '<section class="page">',
-            '  <header class="page-head"><h2>Apps</h2>',
-            '    <p>Optional surfaces, each a standalone document. Nothing here is part of the OS core.</p></header>',
-            '  <div id="apps-body"><p class="muted">Loading the catalog…</p></div>',
-            '</section>'
-        ].join('\n');
-
-        var body = el('apps-body');
-        try {
-            var res = await fetch(CATALOG_URL, { cache: 'no-store' });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            var data = await res.json();
-            var apps = (data && Array.isArray(data.apps)) ? data.apps : [];
-            appCatalog = apps;
-            apps = apps.filter(function (app) { return !app.native && (!app.edition || app.edition === EDITION || app.edition === 'both'); });
-            if (!apps.length) throw new Error('empty catalog');
-
-            var groups = {};
-            apps.forEach(function (app) {
-                var key = app.category || 'Applications';
-                (groups[key] = groups[key] || []).push(app);
-            });
-
-            body.innerHTML = Object.keys(groups).map(function (category) {
-                return '<section class="app-group"><h3>' + esc(category) + '</h3>' +
-                    '<div class="app-grid">' +
-                    groups[category].map(function (app) {
-                        var color = app.color || '#00D4AA';
-                        var icon = app.icon || 'fa-plug';
-                        return '<article class="app-card">' +
-                            '<div class="app-icon" style="color:' + esc(color) + '"><i class="fas ' + esc(icon) + '"></i></div>' +
-                            '<div class="app-info"><h4>' + esc(app.name || app.id) + '</h4>' +
-                            '<p>' + esc(app.description || '') + '</p></div>' +
-                            '<button class="btn" type="button" data-open="' + esc(appUrl(app.url)) + '" data-app="' + esc(app.id) + '">Open</button>' +
-                            '</article>';
-                    }).join('') +
-                    '</div></section>';
-            }).join('');
-
-            Array.prototype.forEach.call(body.querySelectorAll('[data-open]'), function (btn) {
-                btn.addEventListener('click', function () {
-                    openApp(btn.getAttribute('data-open'), btn.getAttribute('data-app'));
-                });
-            });
-        } catch (e) {
-            body.innerHTML = '<div class="empty"><p>The app catalog could not be read.</p>' +
-                '<button class="btn" type="button" id="apps-retry">Retry</button></div>';
-            var retry = el('apps-retry');
-            if (retry) retry.addEventListener('click', renderApps);
-        }
-    }
-
-    // ── Built-in apps (catalog entries flagged builtin/default) ───────────
-    // The shell hardcodes no application: these are the catalog entries the
-    // OS ships with, pinned in the left bar and opened as standalone docs.
-    async function renderBuiltins() {
-        var host = el('builtin-apps');
-        if (!host) return;
-        try {
-            var res = await fetch(CATALOG_URL, { cache: 'no-store' });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            var data = await res.json();
-            var apps = ((data && data.apps) || []).filter(function (app) {
-                return (app.builtin || app.default) && !app.native && (!app.edition || app.edition === EDITION || app.edition === 'both');
-            });
-            if (!apps.length) { host.innerHTML = ''; return; }
-            host.innerHTML = '<div class="nav-label">Built-in</div>' + apps.map(function (app) {
-                var icon = app.icon || 'fa-plug';
-                var color = app.color || '';
-                return '<button class="nav-btn builtin-btn" type="button" data-open="' + esc(appUrl(app.url)) + '" data-app="' + esc(app.id) + '"' +
-                    ' title="' + esc(app.description || app.name || app.id) + '"' +
-                    (color ? ' style="color:' + esc(color) + '"' : '') + '>' +
-                    '<i class="fas ' + esc(icon) + '" aria-hidden="true"></i>' +
-                    '<span>' + esc(app.name || app.id) + '</span></button>';
-            }).join('');
-            Array.prototype.forEach.call(host.querySelectorAll('[data-open]'), function (btn) {
-                btn.addEventListener('click', function () {
-                    openApp(btn.getAttribute('data-open'), btn.getAttribute('data-app'));
-                });
-            });
-        } catch (e) {
-            host.innerHTML = '';
-        }
-    }
+    // ── System surfaces (minimal) ─────────────────────────────────────────
+    // Only system-level surfaces remain: Citadel_Gate and LEON_CHAT. They open
+    // as standalone documents / new tabs; no catalog is consumed.
 
     // ── Settings menu (left bar dropdown) ─────────────────────────────────
     var SETTINGS_TARGETS = {
@@ -1063,7 +978,7 @@
         var out = el('settings-logout');
         if (out) out.addEventListener('click', logout);
         var apps = el('settings-apps');
-        if (apps) apps.addEventListener('click', function () { window.location.hash = '#/apps'; });
+        if (apps) apps.addEventListener('click', function () { window.location.hash = '#/home'; });
         var install = el('settings-install');
         if (install) {
             if (installPrompt) install.classList.remove('hidden');
@@ -2013,12 +1928,14 @@
 
     // ── Wire-up ───────────────────────────────────────────────────────────
     function init() {
-        renderBuiltins();
-        Array.prototype.forEach.call(document.querySelectorAll('.nav-btn'), function (btn) {
+        Array.prototype.forEach.call(document.querySelectorAll('.nav-btn, .bottom-btn'), function (btn) {
             btn.addEventListener('click', function () {
                 var target = btn.dataset.route;
                 if (target) window.location.hash = '#/' + target;
             });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-action="leon-chat"]'), function (btn) {
+            btn.addEventListener('click', openLeonChat);
         });
         var logoutBtn = el('logout-btn');
         if (logoutBtn && window.__CITADELOS_EDITION__ !== 'webos') logoutBtn.addEventListener('click', logout);

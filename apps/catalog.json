@@ -31,7 +31,7 @@
     {
       "id": "trinity",
       "name": "TRINITY",
-      "description": "UI of TRINITY Rust — the three pole daemons, their topology and the CKM supervision.",
+      "description": "UI of TRINITY Rust \u2014 the three pole daemons, their topology and the CKM supervision.",
       "icon": "fa-atom",
       "color": "#D4AF37",
       "category": "Operations",
@@ -56,14 +56,15 @@
     {
       "id": "chatbox",
       "name": "Leon Chat",
-      "description": "The screened conversational surface \u2014 ReflexWall, router and the model.",
+      "description": "LEON_CHAT (Bun + React) \u2014 the sole conversational surface; dispatches to leon_chat.py \u2192 gate. Local-only on :8080.",
       "icon": "fa-comments",
       "color": "#00D4AA",
       "category": "Knowledge",
-      "url": "/webui/apps/chatbox/index.html",
+      "url": "http://127.0.0.1:8080/",
       "standalone": true,
       "native": true,
-      "edition": "local"
+      "edition": "local",
+      "builtin": true
     },
     {
       "id": "hud",

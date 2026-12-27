@@ -81,14 +81,7 @@ const Apps = {
         height: 800,
         src: '/webui/os/apps/cockpit/index.html'
     },
-    chatbox: {
-        name: 'Leon Chat',
-        icon: 'fa-comments',
-        color: '#00D4AA',
-        width: 1100,
-        height: 750,
-        src: '/webui/os/apps/chatbox/index.html'
-    },
+    // chatbox retired: LEON_CHAT (Bun, :8080) is the sole chatbox (see catalog).
     hud: {
         name: 'Personal HUD',
         icon: 'fa-user-astronaut',

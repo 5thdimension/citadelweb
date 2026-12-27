@@ -28,8 +28,7 @@
             </div>
 
             <nav class="nav" aria-label="Primary">
-                <button class="nav-btn" type="button" data-route="desktop"><i class="fas fa-user-astronaut"></i><span>HUD</span></button>
-                <button class="nav-btn" type="button" data-route="apps"><i class="fas fa-th-large"></i><span>Apps</span></button>
+                <button class="nav-btn" type="button" data-route="home"><i class="fas fa-home"></i><span>Home</span></button>
                 <button class="nav-btn" type="button" data-route="settings" id="settings-toggle" aria-expanded="false">
                     <i class="fas fa-sliders"></i><span>Settings</span><i class="fas fa-chevron-down caret"></i>
                 </button>
@@ -41,7 +40,6 @@
                     <button class="sub-btn" type="button" data-settings="telemetry">Télémétrie</button>
                     <button class="sub-btn" type="button" data-settings="about">À propos</button>
                 </div>
-                <div class="builtin-apps" id="builtin-apps"></div>
             </nav>
 
             <div class="sidenav-foot">
@@ -60,6 +58,11 @@
                 </div>
             </header>
             <main id="view" class="view" aria-live="polite"></main>
+            <nav class="bottom-bar" aria-label="Bottom">
+                <button class="bottom-btn" type="button" data-route="home" title="Home"><i class="fas fa-home"></i></button>
+                <button class="bottom-btn" type="button" data-route="settings" title="Settings"><i class="fas fa-sliders"></i></button>
+                <button class="bottom-btn bottom-btn--external" type="button" data-action="leon-chat" aria-label="LEON_CHAT (local only)" title="LEON_CHAT (local only)"><i class="fas fa-comments"></i></button>
+            </nav>
         </div>
     </div>
 
